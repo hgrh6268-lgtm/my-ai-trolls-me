@@ -1,0 +1,70 @@
+plugins {
+	id 'java'
+	id 'net.neoforged.moddev' version "${moddev_version}"
+}
+
+// 需要读 common 的源码目录，先保证它已求值
+evaluationDependsOn(":common")
+
+def edition = rootProject.ext.editionName
+def commonProject = rootProject.project(":common")
+
+base {
+	archivesName = "my-ai-trolls-me"
+}
+
+/*
+ * NeoForge 侧直接编译 common 的源码，而不是依赖它的 jar。
+ * 原因：MDG 的 dev 启动里，外部 classpath 上的类不在 mod 的 layer 里，
+ * Mixin 按名字找不到 cn.mcai.mixin.*（报 "mixin was not found"）。
+ * 把源码并进来以后，所有类都在本模块自己的输出里，开发与正式环境一致。
+ */
+sourceSets {
+	main {
+		java {
+			srcDir "src/main/java"
+			srcDir commonProject.file("src/main/java")
+			srcDir commonProject.file("src/edition/${edition}/java")
+		}
+		resources {
+			srcDir "src/main/resources"
+			srcDir commonProject.file("src/main/resources")
+		}
+	}
+}
+
+neoForge {
+	version = project.neo_version
+
+	runs {
+		server {
+			server()
+			programArguments.addAll "--nogui"
+		}
+		client {
+			client()
+		}
+	}
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+processResources {
+	def version = project.version
+	def modName = "这个 AI 想坑我" + (edition == "base" ? "" : " · " + edition)
+	inputs.property "version", version
+	inputs.property "modName", modName
+
+	filesMatching("META-INF/neoforge.mods.toml") {
+		expand "version": version, "modName": modName
+	}
+}
+
+// NeoForge 的 JAR 带 -neoforge 后缀，和 Fabric 那个放同一个目录也不会搞混。
+tasks.named("jar") {
+	archiveClassifier = "neoforge"
+}

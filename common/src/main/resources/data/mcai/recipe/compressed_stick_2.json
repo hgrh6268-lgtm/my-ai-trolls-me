@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "mcai:compressed_stick_1"
+    }
+  },
+  "result": {
+    "id": "mcai:compressed_stick_2",
+    "count": 1
+  }
+}

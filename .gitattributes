@@ -1,0 +1,12 @@
+# 统一换行：仓库里一律 LF，Windows 检出时只对 .bat 转 CRLF。
+* text=auto eol=lf
+
+/gradlew        text eol=lf
+*.bat           text eol=crlf
+*.sh            text eol=lf
+
+# 二进制文件不要做换行转换，也不要生成文本 diff
+*.jar           binary
+*.png           binary
+*.ogg           binary
+*.nbt           binary

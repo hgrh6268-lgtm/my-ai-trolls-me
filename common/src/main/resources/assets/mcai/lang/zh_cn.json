@@ -1,0 +1,11 @@
+{
+  "item.mcai.compressed_stick_1": "压缩木棍",
+  "item.mcai.compressed_stick_2": "二级压缩木棍",
+  "item.mcai.compressed_stick_3": "三级压缩木棍",
+  "item.mcai.compressed_stick_4": "四级压缩木棍",
+  "item.mcai.forget_stick": "遗忘木棍",
+  "item.mcai.forget_stick.tip1": "右键一下：极致痛苦威慑，不消耗；按住右键 5 秒：抹去界灵记忆",
+  "item.mcai.forget_stick.tip2": "用掉一根才生效；轻点或中途松手不会消耗。",
+  "itemGroup.mcai.items": "界灵 · 遗忘之物",
+  "item.mcai.forget_blade": "遗忘之刃"
+}

@@ -1,0 +1,35 @@
+plugins {
+	id 'java-library'
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+/*
+ * common 只做两件事：拿一份 1.21.1 的 Minecraft 类（官方混淆名）来编译，
+ * 以及按 -Pedition 选一份 EditionFlavor。它不引用任何加载器 API，
+ * 所以编译出来的类既能被 Fabric 用，也能被 NeoForge 用。
+ */
+def edition = rootProject.ext.editionName
+
+sourceSets {
+	main {
+		java.srcDir "src/edition/${edition}/java"
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	mappings loom.officialMojangMappings()
+
+	// 只要 Mixin 的注解类（编译用），运行时的 Mixin 由各加载器提供。
+	// fabric-loader 把 mixin 打了进去、不传递，所以这里直接引 sponge-mixin。
+	compileOnly "net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7"
+}
+
+// common 不做 remap：它必须保持官方名（mojmap），NeoForge 才认。
+tasks.named("remapJar") {
+	enabled = false
+}
+
+tasks.named("jar") {
+	archiveClassifier = "common"
+}

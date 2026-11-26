@@ -1,0 +1,52 @@
+# ---- Gradle ----
+.gradle/
+build/
+out/
+classes/
+dist/
+
+# ---- IDE ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+bin/
+.classpath
+.project
+*.launch
+
+# ---- 本机运行目录（dev 启动会生成世界存档、日志、配置，绝不要提交）----
+run/
+runs/
+logs/
+*.log
+
+# ---- 本机配置与存档（可能含 API Key / 服务器地址 / 玩家 UUID）----
+config/mcai.json
+config/mcai-actions.json
+config/mcai-personas.json
+server.properties
+ops.json
+whitelist.json
+banned-ips.json
+banned-players.json
+usercache.json
+eula.txt
+
+# ---- 编译产物 ----
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# ---- 系统 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Java 崩溃/分析 ----
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr

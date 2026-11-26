@@ -1,0 +1,63 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+// 需要读 common 的 sourceSets：先保证它已求值
+evaluationDependsOn(":common")
+
+def edition = rootProject.ext.editionName
+
+base {
+	archivesName = "my-ai-trolls-me"
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"mcai" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+	implementation files { rootProject.project(":common").sourceSets.main.output }
+	clientImplementation files { rootProject.project(":common").sourceSets.main.output }
+}
+
+processResources {
+	// common 的 assets / data / mixin 配置并进本模块资源：
+	// dev 运行时 project 依赖只带 class，不带 resources，mixin 会找不到配置
+	from { rootProject.project(":common").sourceSets.main.resources }
+
+	def version = project.version
+	def modName = "这个 AI 想坑我" + (edition == "base" ? "" : " · " + edition)
+	inputs.property "version", version
+	inputs.property "modName", modName
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version, "modName": modName
+	}
+}
+
+// 把 common 的类与资源（assets / data / mixin 配置）一起打进 Fabric JAR，
+// Loom 的 remapJar 会把整包重映射到 intermediary。
+tasks.named("jar") {
+	from { rootProject.project(":common").sourceSets.main.output.classesDirs }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}

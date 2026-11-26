@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_sword"
+    },
+    {
+      "item": "mcai:forget_stick"
+    }
+  ],
+  "result": {
+    "id": "mcai:forget_blade",
+    "count": 1
+  }
+}

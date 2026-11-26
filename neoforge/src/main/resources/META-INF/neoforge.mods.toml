@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "CC0-1.0"
+
+[[mods]]
+modId = "mcai"
+version = "${version}"
+displayName = "${modName}"
+description = '''每五分钟冻结世界，从 250 条指令里随机抽 5 张牌；AI 当众放话、听完你的求情，再决定是帮你还是坑你。'''
+authors = "hgrh6268-lgtm"
+logoFile = "assets/mcai/icon.png"
+
+[[dependencies.mcai]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mcai]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1, 1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "mcai.mixins.json"
+
+[[mixins]]
+config = "mcai.client.mixins.json"

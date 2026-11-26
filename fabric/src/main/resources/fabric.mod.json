@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "mcai",
+	"version": "${version}",
+	"name": "${modName}",
+	"description": "每五分钟冻结世界，从 250 条指令里随机抽 5 张牌；AI 当众放话、听完你的求情，再决定是帮你还是坑你。",
+	"authors": [
+		"hgrh6268-lgtm"
+	],
+	"contact": {
+		"homepage": "https://github.com/hgrh6268-lgtm/my-ai-trolls-me",
+		"issues": "https://github.com/hgrh6268-lgtm/my-ai-trolls-me/issues"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/mcai/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"cn.mcai.fabric.McAiFabric"
+		],
+		"client": [
+			"cn.mcai.fabric.client.McAiFabricClient"
+		]
+	},
+	"mixins": [
+		"mcai.mixins.json",
+		{
+			"config": "mcai.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

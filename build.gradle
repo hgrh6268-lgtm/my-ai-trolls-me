@@ -1,0 +1,49 @@
+/*
+ * 一套业务代码，两个加载器：
+ *   common/    AI 客户端、配置、卷宗、指令库、客户端界面（不引用任何加载器 API）
+ *   fabric/    Fabric 的网络 / 事件 / 命令 / 物品注册 + 入口
+ *   neoforge/  NeoForge 的同一批注册 + 入口
+ *
+ * 构建：
+ *   gradlew build              -> fabric 与 neoforge 两个 JAR
+ *   gradlew :fabric:build      -> 只出 Fabric
+ *   gradlew :neoforge:build    -> 只出 NeoForge
+ *   gradlew build --offline    -> 依赖已在 Gradle 缓存里时离线构建
+ */
+subprojects {
+	group = "cn.mcai"
+	version = rootProject.findProperty("version")
+
+	repositories {
+		mavenCentral()
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = "UTF-8"
+		options.release = 21
+	}
+
+	tasks.withType(ProcessResources).configureEach {
+		duplicatesStrategy = DuplicatesStrategy.INCLUDE
+	}
+}
+
+/*
+ * 版本分支（edition）：只有“开箱默认值”不同，业务代码一行都不分叉。
+ * 仓库里只带 base：不预设任何音色名、不预设任何本机目录。
+ * 想给自己的机器做一份特供版，就在
+ *   common/src/edition/<你的名字>/java/cn/mcai/edition/EditionFlavor.java
+ * 放一份同名类（照着 base 那份改默认值），然后 -Pedition=<你的名字> 构建。
+ * 注意：这个目录只用来放“默认值”，不要把私人路径提交到公开仓库。
+ */
+ext {
+	editionName = (findProperty("edition") ?: "base").toString().toLowerCase()
+}
+
+def editionFlavor = file("common/src/edition/${ext.editionName}/java/cn/mcai/edition/EditionFlavor.java")
+if (!editionFlavor.isFile()) {
+	def available = file("common/src/edition").list()?.findAll { file("common/src/edition/$it/java/cn/mcai/edition/EditionFlavor.java").isFile() }
+	throw new GradleException(
+			"找不到版本分支 common/src/edition/${ext.editionName}/java/cn/mcai/edition/EditionFlavor.java\n" +
+					"当前可用的分支：${available ?: '（无）'}")
+}

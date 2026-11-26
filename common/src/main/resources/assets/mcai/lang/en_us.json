@@ -1,0 +1,11 @@
+{
+  "item.mcai.compressed_stick_1": "Compressed Stick",
+  "item.mcai.compressed_stick_2": "Compressed Stick II",
+  "item.mcai.compressed_stick_3": "Compressed Stick III",
+  "item.mcai.compressed_stick_4": "Compressed Stick IV",
+  "item.mcai.forget_stick": "Stick of Oblivion",
+  "item.mcai.forget_stick.tip1": "Tap right-click: agony threat, no cost; hold 5s: erase the AI's memory",
+  "item.mcai.forget_stick.tip2": "Only a completed hold consumes one; taps and early release are free.",
+  "itemGroup.mcai.items": "Spirit · Relics of Oblivion",
+  "item.mcai.forget_blade": "Blade of Oblivion"
+}

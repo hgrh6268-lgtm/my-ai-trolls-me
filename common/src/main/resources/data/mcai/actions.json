@@ -1,0 +1,3225 @@
+{
+  "actions": [
+    {
+      "id": "give_bread_bundle",
+      "title": "旅行面包包",
+      "description": "送上一组松软面包，让下一段远行不必饿着肚子。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:bread",
+        "count": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_golden_carrots",
+      "title": "金光胡萝卜",
+      "description": "递来六根金胡萝卜，适合精致地补充饥饿值。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:golden_carrot",
+        "count": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_torch_pocket",
+      "title": "洞穴照明基金",
+      "description": "发放十六根火把，把黑暗的矿洞变成有方向感的走廊。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:torch",
+        "count": 16
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_oak_boat_trip",
+      "title": "说走就走的船",
+      "description": "送出一艘橡木船，邀请目标沿河来一次即兴漂流。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:oak_boat",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_fishing_break",
+      "title": "垂钓休息时间",
+      "description": "送上一根钓鱼竿，提醒目标冒险之外还有水边的悠闲。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:fishing_rod",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_poppy_greeting",
+      "title": "一朵小红花",
+      "description": "送出一朵虞美人，为紧张的局面添一点不讲道理的色彩。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:poppy",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_cookie_confetti",
+      "title": "曲奇庆祝会",
+      "description": "给每位玩家一打曲奇，让庆祝先有声音也有碎屑。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:cookie",
+        "count": 12
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_compass_nudge",
+      "title": "方向感赞助",
+      "description": "送出一枚指南针，给犹豫的脚步一个可参考的方向。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:compass",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_honey_treat",
+      "title": "蜂蜜下午茶",
+      "description": "送上三瓶蜂蜜，让目标享受一次甜滋滋的短暂休息。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:honey_bottle",
+        "count": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_music_disc_cat",
+      "title": "猫猫唱片时间",
+      "description": "送出唱片 cat，邀请目标找台唱片机换个轻松背景。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:music_disc_cat",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_snowball_shenanigans",
+      "title": "雪球友谊赛",
+      "description": "给每位玩家十六颗雪球，开启一场不伤装备的投掷小游戏。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:snowball",
+        "count": 16
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_ender_pearl_exit",
+      "title": "备用脱身方案",
+      "description": "送出两颗末影珍珠，给目标留一个灵活的短程转移选择。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:ender_pearl",
+        "count": 2
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_speedy_errand",
+      "title": "跑腿加速券",
+      "description": "让目标获得六十秒速度提升，赶路时更有轻快感。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:speed",
+        "durationSeconds": 60,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_haste_workshop",
+      "title": "全员快手工位",
+      "description": "让所有玩家获得九十秒急迫 II，适合集中处理一段工程。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:haste",
+        "durationSeconds": 90,
+        "amplifier": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_regeneration_patch",
+      "title": "缓慢回血小憩",
+      "description": "让目标获得三十秒生命恢复，用温和节奏修补伤势。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:regeneration",
+        "durationSeconds": 30,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_resistance_shield",
+      "title": "临时硬壳",
+      "description": "让目标获得四十五秒抗性提升，为混乱场面添一点缓冲。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:resistance",
+        "durationSeconds": 45,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_fire_resistance_tour",
+      "title": "熔岩观光保险",
+      "description": "让目标获得两分钟抗火效果，减少探险时被火焰打断的烦恼。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:fire_resistance",
+        "durationSeconds": 120,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_water_breathing_dive",
+      "title": "水下漫步许可",
+      "description": "让目标获得两分钟水下呼吸，安心欣赏沉船与海底风景。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:water_breathing",
+        "durationSeconds": 120,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_night_vision_lantern",
+      "title": "全员夜视灯",
+      "description": "让所有玩家获得两分钟夜视，把暗处细节照得清清楚楚。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:night_vision",
+        "durationSeconds": 120,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_slow_falling_feather",
+      "title": "羽毛式落地",
+      "description": "让目标获得六十秒缓降，适合从高处优雅地结束旅程。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:slow_falling",
+        "durationSeconds": 60,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_absorption_padding",
+      "title": "金色缓冲垫",
+      "description": "让目标获得两分钟伤害吸收 II，提供一层临时额外保护。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:absorption",
+        "durationSeconds": 120,
+        "amplifier": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_glowing_outline",
+      "title": "轮廓灯亮了",
+      "description": "让所有玩家发光四十五秒，来一场清楚可见的捉迷藏。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:glowing",
+        "durationSeconds": 45,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_slowness_molasses",
+      "title": "糖浆脚步",
+      "description": "让目标缓慢十五秒，把匆忙的脚步暂时调成悠闲模式。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:slowness",
+        "durationSeconds": 15,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_mining_fatigue_pause",
+      "title": "镐子偷懒中",
+      "description": "让目标获得二十秒挖掘疲劳，短暂打断埋头挖矿的节奏。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:mining_fatigue",
+        "durationSeconds": 20,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_hands_surprise",
+      "title": "空手道开场",
+      "description": "让目标双手装备落地，站在原地就能捡回。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "DROP_EQUIPMENT",
+      "parameters": {
+        "mode": "HANDS"
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_random_piece",
+      "title": "装备抽签",
+      "description": "随机让一件可穿戴装备掉落，不销毁任何物品。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "DROP_EQUIPMENT",
+      "parameters": {
+        "mode": "RANDOM"
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_armor_inspection",
+      "title": "盔甲检查",
+      "description": "让目标盔甲落到脚边，之后可逐件捡回并穿回。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "DROP_EQUIPMENT",
+      "parameters": {
+        "mode": "ARMOR"
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_group_gear_pile",
+      "title": "全员装备堆",
+      "description": "让所有玩家把装备放在脚边，适合来一场可撤回的换装整理。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "DROP_EQUIPMENT",
+      "parameters": {
+        "mode": "ALL"
+      },
+      "enabled": true
+    },
+    {
+      "id": "scatter_two_snacks",
+      "title": "口袋漏了两格",
+      "description": "随机扔出目标两件背包物品，物品留在附近等待捡回。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SCATTER_INVENTORY",
+      "parameters": {
+        "count": 2
+      },
+      "enabled": true
+    },
+    {
+      "id": "scatter_three_things",
+      "title": "背包打喷嚏",
+      "description": "随机扔出目标三件物品，让脚下突然出现一小堆惊喜。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SCATTER_INVENTORY",
+      "parameters": {
+        "count": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "scatter_group_spill",
+      "title": "全员物品开花",
+      "description": "让每位玩家随机扔出四件物品，制造一片可拾取的热闹地面。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "SCATTER_INVENTORY",
+      "parameters": {
+        "count": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "scatter_eight_bit",
+      "title": "八格大甩卖",
+      "description": "随机扔出目标八件物品，数量较多但全部可以捡回。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SCATTER_INVENTORY",
+      "parameters": {
+        "count": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "shuffle_hotbar_lottery",
+      "title": "快捷栏抽签",
+      "description": "只打乱目标主背包和快捷栏，让熟悉的物品换个座位。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SHUFFLE_INVENTORY",
+      "parameters": {},
+      "enabled": true
+    },
+    {
+      "id": "shuffle_party_mix",
+      "title": "全员格子舞会",
+      "description": "打乱所有玩家主背包和快捷栏，装备栏与副手保持不动。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "SHUFFLE_INVENTORY",
+      "parameters": {},
+      "enabled": true
+    },
+    {
+      "id": "shuffle_pre_fight",
+      "title": "战前手感重置",
+      "description": "临时打乱目标主背包和快捷栏，让接下来的操作多一点意外。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SHUFFLE_INVENTORY",
+      "parameters": {},
+      "enabled": true
+    },
+    {
+      "id": "shuffle_musical_slots",
+      "title": "物品抢椅子",
+      "description": "让主背包和快捷栏物品互换座位，不添加也不删除物品。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "SHUFFLE_INVENTORY",
+      "parameters": {},
+      "enabled": true
+    },
+    {
+      "id": "teleport_cloud_view",
+      "title": "千米观景台",
+      "description": "把目标送到 Y=1000，并同时给予六十秒缓降欣赏高空风景。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "HIGH"
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_group_cloud",
+      "title": "全员云端集合",
+      "description": "把所有玩家送到 Y=1000，并同时给予六十秒缓降。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "HIGH"
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_nearby_detour",
+      "title": "三十二格小绕路",
+      "description": "把目标送到三十二格范围内的安全地面，换个附近视角。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "RANDOM_NEARBY"
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_nearby_rescue",
+      "title": "安全地面换乘",
+      "description": "在目标三十二格内选择安全地面落脚，来一次短程位置刷新。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "RANDOM_NEARBY"
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_small_sky",
+      "title": "十二格跳跳云",
+      "description": "把目标向上送十二格，并给予三十秒缓降轻轻落地。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "SMALL_SKY"
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_small_sky_chorus",
+      "title": "全员悬浮合唱",
+      "description": "让所有玩家上升十二格，并给予三十秒缓降作为合唱谢幕。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "SMALL_SKY"
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_swap_places",
+      "title": "你站我这边",
+      "description": "让两名玩家互换位置；只有一人时改为三十二格内安全近处传送。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "SWAP_PLAYERS"
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_cow_committee",
+      "title": "奶牛评审团",
+      "description": "在目标附近召唤三头牛，让平凡场景突然多几位安静观众。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:cow",
+        "count": 3,
+        "radius": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_sheep_sweaters",
+      "title": "羊毛小方阵",
+      "description": "在每位玩家附近召唤五只羊，组成一片软绵绵的临时风景。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:sheep",
+        "count": 5,
+        "radius": 5
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_chicken_audience",
+      "title": "鸡爪观众席",
+      "description": "在目标附近召唤八只鸡，为接下来的操作送上无声关注。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:chicken",
+        "count": 8,
+        "radius": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_pig_parade",
+      "title": "粉红巡游队",
+      "description": "在目标附近召唤三头猪，开启一场节奏自定的迷你巡游。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:pig",
+        "count": 3,
+        "radius": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_rabbit_hop",
+      "title": "兔子弹跳课",
+      "description": "在目标附近召唤五只兔子，让草地立刻变得忙乱又可爱。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:rabbit",
+        "count": 5,
+        "radius": 5
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_cat_companions",
+      "title": "双猫陪伴套餐",
+      "description": "在目标附近召唤两只猫，为基地添上两位从容的新住客。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:cat",
+        "count": 2,
+        "radius": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_wolf_scouts",
+      "title": "狼群侦察员",
+      "description": "在目标附近召唤两只狼，带来两位毛茸茸的临时伙伴。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:wolf",
+        "count": 2,
+        "radius": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_fox_visitors",
+      "title": "狐狸访客",
+      "description": "在目标附近召唤两只狐狸，看它们把机灵写在尾巴上。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:fox",
+        "count": 2,
+        "radius": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_frog_chorus",
+      "title": "青蛙合唱团",
+      "description": "在每位玩家附近召唤四只青蛙，让水边多一组绿色成员。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:frog",
+        "count": 4,
+        "radius": 5
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_llama_luggage",
+      "title": "羊驼行李部",
+      "description": "在目标附近召唤两头羊驼，仿佛一支迷路的商队刚刚抵达。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:llama",
+        "count": 2,
+        "radius": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_villager_meeting",
+      "title": "村民临时会议",
+      "description": "在目标附近召唤两位村民，给空旷地点添一点交易气氛。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:villager",
+        "count": 2,
+        "radius": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_zombie_cameo",
+      "title": "一只僵尸客串",
+      "description": "只在目标附近召唤一只普通僵尸，没有首领、装备或爆炸效果。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:zombie",
+        "count": 1,
+        "radius": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "xp_pocket_levels",
+      "title": "口袋里的三级",
+      "description": "给目标三级经验等级，像从旧外套口袋里翻出的小奖励。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "XP",
+      "parameters": {
+        "levels": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "xp_team_boost",
+      "title": "全员经验茶点",
+      "description": "给所有玩家五级经验等级，让附魔计划向前迈一小步。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "XP",
+      "parameters": {
+        "levels": 5
+      },
+      "enabled": true
+    },
+    {
+      "id": "xp_jackpot",
+      "title": "二十级经验彩头",
+      "description": "给目标二十级经验等级，为下一次附魔送上一份厚礼。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "XP",
+      "parameters": {
+        "levels": 20
+      },
+      "enabled": true
+    },
+    {
+      "id": "xp_shared_lesson",
+      "title": "十级经验课堂",
+      "description": "送出十级经验等级，把这次突发事件包装成昂贵的一课。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "XP",
+      "parameters": {
+        "levels": 10
+      },
+      "enabled": true
+    },
+    {
+      "id": "xp_small_tax",
+      "title": "两级经验小税",
+      "description": "扣除目标最多两级经验等级，当前不足两级时不会扣到零以下。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "XP",
+      "parameters": {
+        "levels": -2
+      },
+      "enabled": true
+    },
+    {
+      "id": "xp_level_trim",
+      "title": "经验修剪服务",
+      "description": "扣除目标最多五级经验等级，并保证最终等级不低于零。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "XP",
+      "parameters": {
+        "levels": -5
+      },
+      "enabled": true
+    },
+    {
+      "id": "heal_small_patch",
+      "title": "两颗心补丁",
+      "description": "为目标恢复四点生命值，给擦伤一个温柔的小补丁。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "HEAL",
+      "parameters": {
+        "amount": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "heal_team_picnic",
+      "title": "全员疗伤茶会",
+      "description": "为所有玩家恢复八点生命值，让队伍重新振作起来。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "HEAL",
+      "parameters": {
+        "amount": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "heal_full_service",
+      "title": "二十点全套护理",
+      "description": "为目标恢复二十点生命值，提供一次充沛的紧急护理。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "HEAL",
+      "parameters": {
+        "amount": 20
+      },
+      "enabled": true
+    },
+    {
+      "id": "heal_choice",
+      "title": "十二点弹性绷带",
+      "description": "恢复十二点生命值，可用于个人救急或全队一起缓口气。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "HEAL",
+      "parameters": {
+        "amount": 12
+      },
+      "enabled": true
+    },
+    {
+      "id": "feed_snack",
+      "title": "六点饥饿小食",
+      "description": "为目标恢复六点饥饿值，先垫垫肚子再继续冒险。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "FEED",
+      "parameters": {
+        "amount": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "feed_group_picnic",
+      "title": "全员野餐布",
+      "description": "为所有玩家恢复十二点饥饿值，让集体探索不被午饭打断。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "FEED",
+      "parameters": {
+        "amount": 12
+      },
+      "enabled": true
+    },
+    {
+      "id": "feed_feast",
+      "title": "二十点丰盛宴席",
+      "description": "为目标恢复二十点饥饿值，把空荡的饥饿条一次填满。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "FEED",
+      "parameters": {
+        "amount": 20
+      },
+      "enabled": true
+    },
+    {
+      "id": "feed_choice",
+      "title": "十点分享便当",
+      "description": "恢复十点饥饿值，适合单独享用，也适合全员开饭。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "FEED",
+      "parameters": {
+        "amount": 10
+      },
+      "enabled": true
+    },
+    {
+      "id": "repair_quick_tune",
+      "title": "四十点快速保养",
+      "description": "修复目标手上与装备的四十点耐久，让常用工具重新精神起来。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "REPAIR",
+      "parameters": {
+        "amount": 40
+      },
+      "enabled": true
+    },
+    {
+      "id": "repair_group_service",
+      "title": "全员装备保养站",
+      "description": "为所有玩家手上与装备恢复八十点耐久，提供一次团队维护。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "REPAIR",
+      "parameters": {
+        "amount": 80
+      },
+      "enabled": true
+    },
+    {
+      "id": "repair_full_polish",
+      "title": "二百点深度翻新",
+      "description": "修复目标手上与装备的二百点耐久，给旧工具一次闪亮回归。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "REPAIR",
+      "parameters": {
+        "amount": 200
+      },
+      "enabled": true
+    },
+    {
+      "id": "repair_choice",
+      "title": "一百二十点修理券",
+      "description": "恢复手上与装备的一百二十点耐久，可服务一人或整个队伍。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "REPAIR",
+      "parameters": {
+        "amount": 120
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_cat_purr",
+      "title": "耳边猫咪呼噜",
+      "description": "只为目标播放猫咪呼噜声，让紧张场面突然软下来。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:entity.cat.purr"
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_villager_agreement",
+      "title": "村民一致赞同",
+      "description": "为所有玩家播放村民赞同音效，像一场没有议题的表决。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:entity.villager.yes"
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_level_up",
+      "title": "升级喝彩声",
+      "description": "为目标播放升级音效，用熟悉旋律给此刻一点仪式感。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:entity.player.levelup"
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_thunder_scare",
+      "title": "晴天一声雷",
+      "description": "只播放一声雷，不生成闪电，也不改变当前天气。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:entity.lightning_bolt.thunder"
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_creeper_prank",
+      "title": "背后引信声",
+      "description": "只给目标播放苦力怕引信音效，不召唤生物也不会真的爆炸。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:entity.creeper.primed"
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_kind_word",
+      "title": "方块式夸奖",
+      "description": "今天你挖到的每一块石头都很有个性。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "广播一句：今天你挖到的每一块石头都很有个性。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_practical_pun",
+      "title": "冒险冷建议",
+      "description": "播报一条看似实用、细想又有点多余的小建议。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "本轮建议：走路看路，挖坑看底。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_chicken_jury",
+      "title": "鸡群围观声明",
+      "description": "用一句轻松的旁白回应那些无处不在的动物观众。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "如果鸡开始围观，那可能只是它们今天很有空。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_dramatic_pause",
+      "title": "预留掌声",
+      "description": "为目标的下一幕配上一条略显夸张的预告。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "请为三秒后的精彩操作预留掌声。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_inventory_haiku",
+      "title": "背包小短诗",
+      "description": "播报一句关于背包与合成台的方块世界小感慨。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "格子千千万，合成台总像在最远那一端。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "weather_clear_intermission",
+      "title": "两分钟放晴幕间",
+      "description": "让天气转晴一百二十秒，给建筑与截图一段干净光线。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "WEATHER",
+      "parameters": {
+        "weather": "clear",
+        "durationSeconds": 90
+      },
+      "enabled": true
+    },
+    {
+      "id": "weather_rainy_interlude",
+      "title": "雨声背景乐",
+      "description": "让天下雨一百二十秒，为基地生活添一层湿润氛围。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "WEATHER",
+      "parameters": {
+        "weather": "rain",
+        "durationSeconds": 90
+      },
+      "enabled": true
+    },
+    {
+      "id": "weather_thunder_short",
+      "title": "三十秒雷雨插曲",
+      "description": "让天气短暂变为雷雨三十秒，用紧凑雨幕制造一点紧张感。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "WEATHER",
+      "parameters": {
+        "weather": "thunder",
+        "durationSeconds": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "time_sunrise",
+      "title": "把清晨叫醒",
+      "description": "把时间调到日出，让地平线成为此刻的舞台背景。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "TIME",
+      "parameters": {
+        "time": "sunrise"
+      },
+      "enabled": true
+    },
+    {
+      "id": "time_midnight",
+      "title": "午夜布景切换",
+      "description": "把时间调到午夜，让星空为当前场景换一种灯光。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TIME",
+      "parameters": {
+        "time": "midnight"
+      },
+      "enabled": true
+    },
+    {
+      "id": "time_noon",
+      "title": "正午聚光灯",
+      "description": "把时间调到正午，给建筑和合影一段明亮的顶光。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TIME",
+      "parameters": {
+        "time": "noon"
+      },
+      "enabled": true
+    },
+    {
+      "id": "attribute_speedy_shoes",
+      "title": "三十秒弹性跑鞋",
+      "description": "暂时把目标移动速度设为零点一四，持续三十秒后恢复原值。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.movement_speed",
+        "value": 0.14,
+        "durationSeconds": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "attribute_high_jump",
+      "title": "弹簧膝盖",
+      "description": "让目标获得三十秒跳跃提升 II，落地后自动恢复正常。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:jump_boost",
+        "durationSeconds": 30,
+        "amplifier": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "attribute_soft_landing",
+      "title": "六格安全落点",
+      "description": "暂时把安全摔落距离设为六格，持续四十五秒后恢复原值。",
+      "alignment": "good",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.safe_fall_distance",
+        "value": 6.0,
+        "durationSeconds": 45
+      },
+      "enabled": true
+    },
+    {
+      "id": "attribute_tiny",
+      "title": "袖珍冒险家",
+      "description": "暂时把目标体型缩放设为零点七五，三十秒后恢复原本大小。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.scale",
+        "value": 0.75,
+        "durationSeconds": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "attribute_low_step",
+      "title": "台阶突然变高",
+      "description": "暂时把目标迈步高度设为零点三，二十秒后恢复原值。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.step_height",
+        "value": 0.3,
+        "durationSeconds": 20
+      },
+      "enabled": true
+    },
+    {
+      "id": "controls_reverse",
+      "title": "方向感镜像",
+      "description": "让目标移动控制反向三十秒，时间结束后自动恢复正常。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "CONTROLS",
+      "parameters": {
+        "mode": "REVERSE",
+        "durationSeconds": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "velocity_spring",
+      "title": "脚下小弹簧",
+      "description": "给目标一次明显向上弹跳和轻微横向漂移，不做持续推动。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "VELOCITY",
+      "parameters": {
+        "vertical": 0.8,
+        "horizontal": 0.2
+      },
+      "enabled": true
+    },
+    {
+      "id": "velocity_breeze",
+      "title": "一阵调皮的风",
+      "description": "给目标一次轻微上托和中等横向推动，像被风推了一下。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "VELOCITY",
+      "parameters": {
+        "vertical": 0.25,
+        "horizontal": 0.6
+      },
+      "enabled": true
+    },
+    {
+      "id": "firework_solo",
+      "title": "三发个人礼花",
+      "description": "在目标身边放出三发无伤害烟花，为普通时刻加个小句号。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "FIREWORK",
+      "parameters": {
+        "count": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "firework_finale",
+      "title": "全员八发谢幕",
+      "description": "为所有玩家放出八发无伤害烟花，把当前场面变成庆祝终章。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "FIREWORK",
+      "parameters": {
+        "count": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "kill_erase",
+      "title": "原地抹除",
+      "description": "让一名或全体目标立即死亡并可按游戏规则重生；这是唯一保留的高危整活指令。",
+      "alignment": "bad",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "KILL",
+      "parameters": {},
+      "enabled": true
+    },
+    {
+      "id": "give_golden_apple",
+      "title": "金苹果",
+      "description": "凭空塞两个金苹果给目标，可以回血也可以当零食。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_whole_cake",
+      "title": "一整个蛋糕",
+      "description": "把一整个蛋糕放到目标手里，摆在地上能切七块。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:cake",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_pearl_pack",
+      "title": "一小袋末影珍珠",
+      "description": "给目标六颗末影珍珠，赶路或逃跑都方便。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:ender_pearl",
+        "count": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_rocket_bundle",
+      "title": "一束烟花",
+      "description": "给目标十二支烟花火箭，可以庆祝也可以助推鞘翅。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:firework_rocket",
+        "count": 12
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_dolphin_grace",
+      "title": "海豚的恩惠",
+      "description": "一百秒内游泳速度大幅提升，水下不再拖沓。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:dolphins_grace",
+        "durationSeconds": 100,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_lucky_streak",
+      "title": "欧气附体",
+      "description": "九十秒幸运提升，开箱挖矿都顺一点。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:luck",
+        "durationSeconds": 90,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "feed_royal_banquet",
+      "title": "饱餐一顿",
+      "description": "直接把饥饿值和饱和度补满。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "FEED",
+      "parameters": {
+        "amount": 20
+      },
+      "enabled": true
+    },
+    {
+      "id": "title_sky_show",
+      "title": "天穹观测",
+      "description": "全服弹出大标题，提醒所有人抬头看天。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TITLE",
+      "parameters": {
+        "text": "天穹观测",
+        "subtitle": "抬头，云层之上有一双眼睛",
+        "seconds": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "title_verdict",
+      "title": "裁决将至",
+      "description": "全服弹出大标题，制造一点压迫感。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TITLE",
+      "parameters": {
+        "text": "裁决将至",
+        "subtitle": "三张牌已经洗好",
+        "seconds": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "title_lucky_draw",
+      "title": "命运抽签",
+      "description": "全服弹出大标题，像开箱前的仪式。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TITLE",
+      "parameters": {
+        "text": "命运抽签",
+        "subtitle": "三张牌，一次机会",
+        "seconds": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "title_curtain",
+      "title": "谢幕",
+      "description": "全服弹出大标题，像舞台剧结束。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TITLE",
+      "parameters": {
+        "text": "谢幕",
+        "subtitle": "灯光留给你们",
+        "seconds": 5
+      },
+      "enabled": true
+    },
+    {
+      "id": "title_silent_film",
+      "title": "默片时代",
+      "description": "全服弹出大标题，建议玩家用动作交流。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TITLE",
+      "parameters": {
+        "text": "默片时代",
+        "subtitle": "请用表情和跳跃交流",
+        "seconds": 5
+      },
+      "enabled": true
+    },
+    {
+      "id": "title_dawn",
+      "title": "黎明预报",
+      "description": "全服弹出大标题，预报今天未必太平。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TITLE",
+      "parameters": {
+        "text": "黎明预报",
+        "subtitle": "今天也未必太平",
+        "seconds": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_lost_found",
+      "title": "失物招领",
+      "description": "全服公告，界灵声称捡到一块没人认领的泥土。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "【公告】界灵失物招领处今日收到一块泥土，失主请举手。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_block_rain",
+      "title": "方块雨预报",
+      "description": "全服公告，用天气预报的口吻调侃。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "【公告】今日天气：局部有方块雨，出门请自备头盔。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_rule_one",
+      "title": "服务器规则第一条",
+      "description": "全服公告一条荒诞但无害的规则。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "【公告】本服规则第一条：不要试图跟界灵讲逻辑。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_last_place",
+      "title": "今日活跃榜",
+      "description": "全服公告，把所有人并列倒数第一。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "【公告】今日活跃榜出炉：全体玩家并列倒数第一，恭喜。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_old_record",
+      "title": "一张旧唱片",
+      "description": "给目标一张唱片，可以塞进唱片机听个响。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:music_disc_cat",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_carved_pumpkin",
+      "title": "南瓜头",
+      "description": "给目标一个雕刻南瓜，戴上就是节日气氛。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:carved_pumpkin",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_slime_handful",
+      "title": "一捧黏液球",
+      "description": "给目标十六个黏液球，黏手但不伤人。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:slime_ball",
+        "count": 16
+      },
+      "enabled": true
+    },
+    {
+      "id": "give_snowball_crate",
+      "title": "一箱雪球",
+      "description": "给目标十六个雪球，随手就能打雪仗。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "GIVE",
+      "parameters": {
+        "item": "minecraft:snowball",
+        "count": 16
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_far_bell",
+      "title": "远处的钟声",
+      "description": "在目标耳边敲一下钟。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:block.bell.use"
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_distant_wail",
+      "title": "远处的哭声",
+      "description": "播放恶魂尖啸，制造一点恐怖片气氛。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:entity.ghast.scream"
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_outside_step",
+      "title": "门外的脚步",
+      "description": "播放僵尸低吼，让人以为门外有人。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:entity.zombie.ambient"
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_anvil_drop",
+      "title": "铁砧落地",
+      "description": "在目标脚边响起铁砧落地的巨响。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:block.anvil.land"
+      },
+      "enabled": true
+    },
+    {
+      "id": "shuffle_redeal",
+      "title": "背包洗牌",
+      "description": "把主背包和快捷栏的顺序彻底打乱，东西都还在。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SHUFFLE_INVENTORY",
+      "parameters": {},
+      "enabled": true
+    },
+    {
+      "id": "teleport_polite_shift",
+      "title": "换个地方站",
+      "description": "把目标传送到三十二格内的随机安全位置，纯挪窝。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "RANDOM_NEARBY"
+      },
+      "enabled": true
+    },
+    {
+      "id": "time_day_break",
+      "title": "一键天亮",
+      "description": "把主世界时间调到清晨。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TIME",
+      "parameters": {
+        "time": "day"
+      },
+      "enabled": true
+    },
+    {
+      "id": "time_dusk_fade",
+      "title": "一键黄昏",
+      "description": "把主世界时间调到黄昏，光线刚好。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TIME",
+      "parameters": {
+        "time": "dusk"
+      },
+      "enabled": true
+    },
+    {
+      "id": "weather_light_rain",
+      "title": "下一阵雨",
+      "description": "让主世界下一分钟小雨，空气清新。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "WEATHER",
+      "parameters": {
+        "weather": "rain",
+        "durationSeconds": 60
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_parrot_crowd",
+      "title": "鹦鹉围观",
+      "description": "召唤三只鹦鹉落在目标附近，纯看热闹。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:parrot",
+        "count": 3,
+        "radius": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_bat_swirl",
+      "title": "蝙蝠盘旋",
+      "description": "在目标头顶放出六只蝙蝠，制造一点动静。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:bat",
+        "count": 6,
+        "radius": 5
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_blind_flicker",
+      "title": "眼前一黑",
+      "description": "让目标短暂失明六秒，走两步就恢复。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:blindness",
+        "durationSeconds": 6,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_blind_long",
+      "title": "伸手不见五指",
+      "description": "让目标失明十五秒，只能靠记路。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:blindness",
+        "durationSeconds": 15,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_darkness_veil",
+      "title": "被黑暗包裹",
+      "description": "施加十秒黑暗效果，视野像被压住。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:darkness",
+        "durationSeconds": 10,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_darkness_long",
+      "title": "深井里的光",
+      "description": "施加二十秒黑暗，挖矿会格外难受。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:darkness",
+        "durationSeconds": 20,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_nausea_light",
+      "title": "轻微的晕",
+      "description": "施加十秒反胃效果，画面开始晃。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:nausea",
+        "durationSeconds": 10,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_nausea_short",
+      "title": "天旋地转",
+      "description": "施加十五秒反胃效果，走路会有点飘。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:nausea",
+        "durationSeconds": 15,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_nausea_long",
+      "title": "晕到怀疑人生",
+      "description": "施加三十秒反胃效果，纯折磨屏幕。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:nausea",
+        "durationSeconds": 30,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_slow_light",
+      "title": "脚下灌了水",
+      "description": "减速四十秒，赶路会明显变慢。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:slowness",
+        "durationSeconds": 40,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_slow_heavy",
+      "title": "背着石头走路",
+      "description": "减速二十秒并加重一级，跑不动。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:slowness",
+        "durationSeconds": 20,
+        "amplifier": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_fatigue_soft",
+      "title": "手臂发软",
+      "description": "三十秒挖掘疲劳，挖方块明显变慢。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:mining_fatigue",
+        "durationSeconds": 30,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_fatigue_heavy",
+      "title": "镐子罢工",
+      "description": "十八秒挖掘疲劳二级，几乎挖不动。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:mining_fatigue",
+        "durationSeconds": 18,
+        "amplifier": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_weakness_grip",
+      "title": "使不上劲",
+      "description": "三十秒虚弱，近战伤害下降。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:weakness",
+        "durationSeconds": 30,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_hunger_pang",
+      "title": "饿得心慌",
+      "description": "四十秒饥饿效果，饱食度会持续下降。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:hunger",
+        "durationSeconds": 40,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_unluck_day",
+      "title": "今日不宜开箱",
+      "description": "四十五秒霉运，钓鱼开箱都别指望。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:unluck",
+        "durationSeconds": 45,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_levitate_float",
+      "title": "轻轻浮起来",
+      "description": "让目标离地四秒，落地时注意脚下。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:levitation",
+        "durationSeconds": 4,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "effect_poison_touch",
+      "title": "轻微中毒",
+      "description": "六秒中毒，血量最低留一点，不会致死。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:poison",
+        "durationSeconds": 6,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_ceiling_nudge",
+      "title": "离地十二格",
+      "description": "把目标抬到上方十二格并附加三十秒缓降，吓一跳但摔不死。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "SMALL_SKY"
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_sky_hold",
+      "title": "云层之上",
+      "description": "把目标送到 Y=1000 并给六十秒缓降，纯看风景再落下来。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "HIGH"
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_wild_drop",
+      "title": "荒野丢包",
+      "description": "把目标随机传送到三十二格内的位置，可能一时找不到家。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "RANDOM_NEARBY"
+      },
+      "enabled": true
+    },
+    {
+      "id": "teleport_pair_swap",
+      "title": "两人互换",
+      "description": "把两名玩家位置对调，单人时自动改为附近传送。",
+      "alignment": "bad",
+      "targetMode": "SINGLE_OR_ALL",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "SWAP_PLAYERS"
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_hands_slip",
+      "title": "手滑了",
+      "description": "让目标把主副手的东西掉在脚边，捡回来就行。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "DROP_EQUIPMENT",
+      "parameters": {
+        "mode": "HANDS"
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_armor_slip",
+      "title": "卸甲",
+      "description": "让目标的四件护甲掉在脚边，可立即捡回。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "DROP_EQUIPMENT",
+      "parameters": {
+        "mode": "ARMOR"
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_gear_slip",
+      "title": "全副脱落",
+      "description": "让护甲与手持物品一起掉在脚边，不会消失。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "DROP_EQUIPMENT",
+      "parameters": {
+        "mode": "ALL"
+      },
+      "enabled": true
+    },
+    {
+      "id": "scatter_double",
+      "title": "掉两件",
+      "description": "从背包里扔出两件随机物品到脚边，可捡回。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SCATTER_INVENTORY",
+      "parameters": {
+        "count": 2
+      },
+      "enabled": true
+    },
+    {
+      "id": "scatter_quartet",
+      "title": "掉四件",
+      "description": "从背包里扔出四件随机物品到脚边，可捡回。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SCATTER_INVENTORY",
+      "parameters": {
+        "count": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "scatter_sixfold",
+      "title": "掉六件",
+      "description": "从背包里扔出六件随机物品到脚边，可捡回。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SCATTER_INVENTORY",
+      "parameters": {
+        "count": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "scatter_eightfold",
+      "title": "掉八件",
+      "description": "从背包里扔出八件随机物品到脚边，可捡回。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SCATTER_INVENTORY",
+      "parameters": {
+        "count": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_zombie_guest",
+      "title": "门口一位客人",
+      "description": "在目标附近放一只僵尸，考验一下反应。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:zombie",
+        "count": 1,
+        "radius": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_zombie_duo",
+      "title": "门口两位客人",
+      "description": "在目标附近放两只僵尸，记得先补血。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:zombie",
+        "count": 2,
+        "radius": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "summon_zombie_trio",
+      "title": "小型围攻",
+      "description": "在目标附近放三只僵尸，位置稍远，能跑掉。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON",
+      "parameters": {
+        "entity": "minecraft:zombie",
+        "count": 3,
+        "radius": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "launch_skyward",
+      "title": "弹上天",
+      "description": "给目标一个向上的冲量，摔下来不算高。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "VELOCITY",
+      "parameters": {
+        "vertical": 1.0,
+        "horizontal": 0.2
+      },
+      "enabled": true
+    },
+    {
+      "id": "launch_sideways",
+      "title": "被推了一把",
+      "description": "把目标横向推开一段距离，方向随机。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "VELOCITY",
+      "parameters": {
+        "vertical": 0.4,
+        "horizontal": 1.3
+      },
+      "enabled": true
+    },
+    {
+      "id": "launch_slippery",
+      "title": "脚下打滑",
+      "description": "轻轻一弹并向前一推，像踩到香蕉皮。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "VELOCITY",
+      "parameters": {
+        "vertical": 0.6,
+        "horizontal": 0.5
+      },
+      "enabled": true
+    },
+    {
+      "id": "reverse_brief",
+      "title": "方向感叛变",
+      "description": "前后左右反转十五秒，适应一下就能走。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "CONTROLS",
+      "parameters": {
+        "mode": "REVERSE",
+        "durationSeconds": 15
+      },
+      "enabled": true
+    },
+    {
+      "id": "reverse_mirror",
+      "title": "镜面世界",
+      "description": "前后左右反转三十秒，走直线变成技术活。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "CONTROLS",
+      "parameters": {
+        "mode": "REVERSE",
+        "durationSeconds": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "reverse_drill",
+      "title": "反向训练营",
+      "description": "前后左右反转四十五秒，最多一分钟。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "CONTROLS",
+      "parameters": {
+        "mode": "REVERSE",
+        "durationSeconds": 45
+      },
+      "enabled": true
+    },
+    {
+      "id": "xp_penalty_five",
+      "title": "经验缩水",
+      "description": "扣掉目标五级经验，不会低于零级。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "XP",
+      "parameters": {
+        "levels": -5
+      },
+      "enabled": true
+    },
+    {
+      "id": "weather_storm_roll",
+      "title": "雷声滚滚",
+      "description": "让主世界打四十五秒雷，只是吓人。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "WEATHER",
+      "parameters": {
+        "weather": "thunder",
+        "durationSeconds": 45
+      },
+      "enabled": true
+    },
+    {
+      "id": "weather_long_storm",
+      "title": "长雷夜",
+      "description": "让主世界打九十秒雷，气氛压抑但不伤人。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "WEATHER",
+      "parameters": {
+        "weather": "thunder",
+        "durationSeconds": 90
+      },
+      "enabled": true
+    },
+    {
+      "id": "time_curfew",
+      "title": "半夜三更",
+      "description": "把主世界直接拨到午夜，怪物会开始活动。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "TIME",
+      "parameters": {
+        "time": "midnight"
+      },
+      "enabled": true
+    },
+    {
+      "id": "hurt_flick",
+      "title": "弹一下脑门",
+      "description": "造成一点伤害，纯粹提醒你还在。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "HURT",
+      "parameters": {
+        "amount": 1.0
+      },
+      "enabled": true
+    },
+    {
+      "id": "hurt_smack",
+      "title": "挨了一下",
+      "description": "造成三点五伤害，会留两滴血，死不了。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "HURT",
+      "parameters": {
+        "amount": 3.5
+      },
+      "enabled": true
+    },
+    {
+      "id": "kill_marked",
+      "title": "点名抹除",
+      "description": "让指定目标死亡一次，可正常重生。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "KILL",
+      "parameters": {},
+      "enabled": true
+    },
+    {
+      "id": "mount_wither_gentle",
+      "title": "温顺的凋零",
+      "description": "召来一只不会攻击任何生物、也不拆房子的凋零，载着你朝视线方向飘一会儿。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "MOUNT",
+      "parameters": {
+        "entity": "minecraft:wither",
+        "seconds": 45
+      },
+      "enabled": true
+    },
+    {
+      "id": "mount_horse_ghost",
+      "title": "幻影骏马",
+      "description": "一匹没有主人的马，安静地等你上鞍，然后朝你看向的方向小跑。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "MOUNT",
+      "parameters": {
+        "entity": "minecraft:horse",
+        "seconds": 40
+      },
+      "enabled": true
+    },
+    {
+      "id": "mount_strider_lava",
+      "title": "熔岩漫步",
+      "description": "一只温顺的炽足兽，能踩着岩浆走，也不会把你甩下去。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "MOUNT",
+      "parameters": {
+        "entity": "minecraft:strider",
+        "seconds": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "tp_random_far",
+      "title": "说走就走的旅行",
+      "description": "在两百格内挑一处能站稳的地方，把你连人带包送到那里。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "TELEPORT_RANDOM",
+      "parameters": {
+        "radius": 200
+      },
+      "enabled": true
+    },
+    {
+      "id": "tp_random_near",
+      "title": "挪个舒服的地方",
+      "description": "在附近六十四格里找一块干净地面，让你换个位置喘口气。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT_RANDOM",
+      "parameters": {
+        "radius": 64
+      },
+      "enabled": true
+    },
+    {
+      "id": "tp_random_wild",
+      "title": "荒野漫游",
+      "description": "一直往远处送，三百二十格之内随机落点，脚下一定有地。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT_RANDOM",
+      "parameters": {
+        "radius": 320
+      },
+      "enabled": true
+    },
+    {
+      "id": "pet_wolf_pack",
+      "title": "狼群随行",
+      "description": "两只已经认你为主的狼，会跟着你走，也会替你咬人。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON_PET",
+      "parameters": {
+        "entity": "minecraft:wolf",
+        "count": 2
+      },
+      "enabled": true
+    },
+    {
+      "id": "pet_cat_visit",
+      "title": "猫来踩奶",
+      "description": "一只属于你的猫，蹲在你脚边，偶尔挡一下你的路。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON_PET",
+      "parameters": {
+        "entity": "minecraft:cat",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "pet_parrot_sing",
+      "title": "鹦鹉学舌",
+      "description": "两只认主的鹦鹉，落在你肩上，学你走路的声音。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON_PET",
+      "parameters": {
+        "entity": "minecraft:parrot",
+        "count": 2
+      },
+      "enabled": true
+    },
+    {
+      "id": "pet_horse_gift",
+      "title": "一匹自愿的马",
+      "description": "每人一匹已经驯服的马，不用喂苹果就能骑。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "SUMMON_PET",
+      "parameters": {
+        "entity": "minecraft:horse",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "particle_heal_glow",
+      "title": "治愈之光",
+      "description": "一圈白色的光点绕着你缓慢旋转，像有人替你数着心跳。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "PARTICLE",
+      "parameters": {
+        "type": "end_rod",
+        "seconds": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "particle_lucky_star",
+      "title": "幸运星屑",
+      "description": "不死的图腾碎屑在每个人身边打转，纯装饰，但看着就有底气。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "PARTICLE",
+      "parameters": {
+        "type": "totem_of_undying",
+        "seconds": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "particle_cherry_walk",
+      "title": "樱花随行",
+      "description": "粉色的花瓣跟着你走十秒，连矿洞里都像春天。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "PARTICLE",
+      "parameters": {
+        "type": "cherry_leaves",
+        "seconds": 10
+      },
+      "enabled": true
+    },
+    {
+      "id": "bossbar_blessing",
+      "title": "神谕：顺风",
+      "description": "屏幕上方浮出一条紫色横幅：风会替你让路。只是看着舒服。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "BOSSBAR",
+      "parameters": {
+        "text": "神谕：风会替你让路",
+        "seconds": 12
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_golden_apple_rain",
+      "title": "天降金苹果",
+      "description": "四个金苹果从头顶落下来，接住就是你的。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "DROP_ITEMS",
+      "parameters": {
+        "item": "minecraft:golden_apple",
+        "count": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_bread_rain",
+      "title": "面包雨",
+      "description": "六个面包从天而降，掉在脚边，不会摔坏。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "DROP_ITEMS",
+      "parameters": {
+        "item": "minecraft:bread",
+        "count": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "transform_cobble_bread",
+      "title": "点石成粮",
+      "description": "背包里的圆石，最多十六块，会变成同样数量的面包。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "TRANSFORM_ITEM",
+      "parameters": {
+        "from": "minecraft:cobblestone",
+        "to": "minecraft:bread",
+        "count": 16
+      },
+      "enabled": true
+    },
+    {
+      "id": "transform_sand_glass",
+      "title": "沙砾化琉璃",
+      "description": "背包里的沙子最多十六个变成玻璃，省一趟熔炉。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "TRANSFORM_ITEM",
+      "parameters": {
+        "from": "minecraft:sand",
+        "to": "minecraft:glass",
+        "count": 16
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_dolphin_grace",
+      "title": "海豚的祝福",
+      "description": "两分钟的海豚优雅，游得比走得快，水里也不会淹。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:dolphins_grace",
+        "durationSeconds": 120,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_second_wind",
+      "title": "第二次呼吸",
+      "description": "四十五秒的生命恢复二段，伤口会自己合上。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:regeneration",
+        "durationSeconds": 45,
+        "amplifier": 2
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_light_step",
+      "title": "轻功",
+      "description": "一分钟内从多高的地方落下都不会摔伤。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.safe_fall_distance",
+        "value": 20.0,
+        "durationSeconds": 60
+      },
+      "enabled": true
+    },
+    {
+      "id": "title_gentle_dawn",
+      "title": "黎明问候",
+      "description": "屏幕中央浮出一句：天亮了，把昨晚的噩梦留在黑里。",
+      "alignment": "good",
+      "targetMode": "ALL",
+      "executor": "TITLE",
+      "parameters": {
+        "text": "天亮了",
+        "subtitle": "把昨晚的噩梦留在黑里",
+        "seconds": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_night_eyes",
+      "title": "夜行者之眼",
+      "description": "两分钟的夜视，地底的轮廓会变得清楚。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:night_vision",
+        "durationSeconds": 120,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_water_lung",
+      "title": "鳃",
+      "description": "两分钟水下呼吸，湖底的东西终于能看清了。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:water_breathing",
+        "durationSeconds": 120,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_arrow_quiver",
+      "title": "天降箭袋",
+      "description": "八支箭掉在脚边，弓箭手会喜欢。",
+      "alignment": "good",
+      "targetMode": "SINGLE",
+      "executor": "DROP_ITEMS",
+      "parameters": {
+        "item": "minecraft:arrow",
+        "count": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "mount_camel_wander",
+      "title": "沙海散步",
+      "description": "一匹骆驼，走得很慢，慢到你会怀疑它是不是在思考人生。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "MOUNT",
+      "parameters": {
+        "entity": "minecraft:camel",
+        "seconds": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "mount_llama_caravan",
+      "title": "羊驼商队",
+      "description": "一只羊驼当坐骑，它不会吐口水，但会一直盯着你看。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "MOUNT",
+      "parameters": {
+        "entity": "minecraft:llama",
+        "seconds": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "mount_ravager_bus",
+      "title": "劫掠兽公交",
+      "description": "一只不会咬人的劫掠兽，很颠，视野很高。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "MOUNT",
+      "parameters": {
+        "entity": "minecraft:ravager",
+        "seconds": 25
+      },
+      "enabled": true
+    },
+    {
+      "id": "particle_note_dance",
+      "title": "会跳舞的音符",
+      "description": "音符绕着你跳十秒，像有人在替你哼歌。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "PARTICLE",
+      "parameters": {
+        "type": "note",
+        "seconds": 10
+      },
+      "enabled": true
+    },
+    {
+      "id": "particle_portal_echo",
+      "title": "末地回声",
+      "description": "紫色的传送门粒子贴着地面爬，像有什么东西刚走。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "PARTICLE",
+      "parameters": {
+        "type": "portal",
+        "seconds": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "particle_soul_wisps",
+      "title": "灵魂鬼火",
+      "description": "蓝色的魂火围着你转，凉飕飕的，但没有温度。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "PARTICLE",
+      "parameters": {
+        "type": "soul_fire_flame",
+        "seconds": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "bossbar_omen",
+      "title": "不祥的注视",
+      "description": "屏幕上方出现一条紫色横幅：有什么在看着你。十五秒后自己消失。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "BOSSBAR",
+      "parameters": {
+        "text": "有什么在看着你",
+        "seconds": 15
+      },
+      "enabled": true
+    },
+    {
+      "id": "random_effect_gacha",
+      "title": "命运盲盒",
+      "description": "所有人各抽一个随机效果，可能是加速，也可能是失明。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "RANDOM_EFFECT",
+      "parameters": {
+        "seconds": 20
+      },
+      "enabled": true
+    },
+    {
+      "id": "random_effect_small",
+      "title": "一次小小的意外",
+      "description": "随机一个短效果落在你身上，好坏各半。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "RANDOM_EFFECT",
+      "parameters": {
+        "seconds": 12
+      },
+      "enabled": true
+    },
+    {
+      "id": "transform_dirt_cake",
+      "title": "土块变蛋糕",
+      "description": "背包里的泥土，最多六块，会变成蛋糕。能吃，但意义不明。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "TRANSFORM_ITEM",
+      "parameters": {
+        "from": "minecraft:dirt",
+        "to": "minecraft:cake",
+        "count": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "transform_stick_torch",
+      "title": "木棍自燃",
+      "description": "最多十六根木棍自己烧成火把，省一点炭。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "TRANSFORM_ITEM",
+      "parameters": {
+        "from": "minecraft:stick",
+        "to": "minecraft:torch",
+        "count": 16
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_rabbit_foot",
+      "title": "天降兔脚",
+      "description": "三只兔脚落在你脚边，据说能带来好运，也可能只是兔脚。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "DROP_ITEMS",
+      "parameters": {
+        "item": "minecraft:rabbit_foot",
+        "count": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "tp_random_tease",
+      "title": "随机漂流",
+      "description": "一百二十格内的随机落点，你永远猜不到会站在哪。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "TELEPORT_RANDOM",
+      "parameters": {
+        "radius": 120
+      },
+      "enabled": true
+    },
+    {
+      "id": "pet_cat_judge",
+      "title": "三只猫在审判你",
+      "description": "每人身边来三只猫，它们会安静地盯着你，什么都不做。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "SUMMON_PET",
+      "parameters": {
+        "entity": "minecraft:cat",
+        "count": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "pet_wolf_confused",
+      "title": "一群困惑的狼",
+      "description": "三只认主的狼围过来，它们的表情看起来不太确定。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "SUMMON_PET",
+      "parameters": {
+        "entity": "minecraft:wolf",
+        "count": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_bouncy",
+      "title": "弹跳人生",
+      "description": "四十五秒的跳跃强化，走路会变成小跳。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.jump_strength",
+        "value": 1.2,
+        "durationSeconds": 45
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_tiny",
+      "title": "缩小药水",
+      "description": "一分钟内你只有原来六成高，窄缝能钻，够东西会有点费劲。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.scale",
+        "value": 0.6,
+        "durationSeconds": 60
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_giant_brief",
+      "title": "短暂的巨人",
+      "description": "三十秒的 1.6 倍身型，看得远，也更容易被箭射中。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.scale",
+        "value": 1.6,
+        "durationSeconds": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_step_high",
+      "title": "一步两格",
+      "description": "一分钟内自动跨上一格半的台阶，走路省一个跳跃。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.step_height",
+        "value": 1.2,
+        "durationSeconds": 60
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_marked",
+      "title": "被标记",
+      "description": "一分钟发光，怪物能隔着墙看见你，队友也是。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:glowing",
+        "durationSeconds": 60,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "title_dramatic",
+      "title": "戏剧性字幕",
+      "description": "屏幕中央打出别回头，副标题写着：你身后什么都没有。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "TITLE",
+      "parameters": {
+        "text": "别回头",
+        "subtitle": "你身后什么都没有",
+        "seconds": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_weather_poem",
+      "title": "天气诗",
+      "description": "全体收到一句没头没尾的话：风从东边来，今天适合走远一点，也适合什么都不做。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "风从东边来。今天适合走远一点，也适合什么都不做。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_note_harp",
+      "title": "音乐盒",
+      "description": "每个人耳边响起一声竖琴，就一声，没有下文。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:block.note_block.harp"
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_levitate_short",
+      "title": "轻轻浮起",
+      "description": "八秒的漂浮，脚下会离地一点点，像被谁拎起来又放下。",
+      "alignment": "neutral",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:levitation",
+        "durationSeconds": 8,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "tp_swap_tease",
+      "title": "强行换位",
+      "description": "随机两名玩家的位置对调，包里的东西不换。",
+      "alignment": "neutral",
+      "targetMode": "ALL",
+      "executor": "TELEPORT",
+      "parameters": {
+        "mode": "SWAP_PLAYERS"
+      },
+      "enabled": true
+    },
+    {
+      "id": "mount_pig_runaway",
+      "title": "猪突猛进",
+      "description": "一只沉默的猪，会带着你朝视线方向一路狂奔二十秒，停不下来。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "MOUNT",
+      "parameters": {
+        "entity": "minecraft:pig",
+        "seconds": 20
+      },
+      "enabled": true
+    },
+    {
+      "id": "tp_random_exile",
+      "title": "荒野放逐",
+      "description": "所有人被扔到三百格内某个能站的地方，回来要自己走。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "TELEPORT_RANDOM",
+      "parameters": {
+        "radius": 300
+      },
+      "enabled": true
+    },
+    {
+      "id": "transform_sword_stick",
+      "title": "宝剑化木棍",
+      "description": "背包里一把铁剑会变成一根木棍，锋刃部分蒸发了。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "TRANSFORM_ITEM",
+      "parameters": {
+        "from": "minecraft:iron_sword",
+        "to": "minecraft:stick",
+        "count": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "transform_diamond_coal",
+      "title": "钻石贬值",
+      "description": "最多四颗钻石变成煤，市场行情突然崩了。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "TRANSFORM_ITEM",
+      "parameters": {
+        "from": "minecraft:diamond",
+        "to": "minecraft:coal",
+        "count": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "transform_bread_rotten",
+      "title": "面包发霉",
+      "description": "最多八个面包变成腐肉，闻起来像是放了一个月。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "TRANSFORM_ITEM",
+      "parameters": {
+        "from": "minecraft:bread",
+        "to": "minecraft:rotten_flesh",
+        "count": 8
+      },
+      "enabled": true
+    },
+    {
+      "id": "drop_trash_rain",
+      "title": "垃圾雨",
+      "description": "六块腐肉从头顶砸下来，捡也不是，不捡也不是。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "DROP_ITEMS",
+      "parameters": {
+        "item": "minecraft:rotten_flesh",
+        "count": 6
+      },
+      "enabled": true
+    },
+    {
+      "id": "random_effect_cursed",
+      "title": "诅咒盲盒",
+      "description": "所有人各抽一个随机效果，这次不怎么照顾你的心情。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "RANDOM_EFFECT",
+      "parameters": {
+        "seconds": 25
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_lead_legs",
+      "title": "灌铅双腿",
+      "description": "四十五秒的极慢移速，走一步像拖一步。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.movement_speed",
+        "value": 0.06,
+        "durationSeconds": 45
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_tiny_shame",
+      "title": "缩成小人",
+      "description": "一分钟只有原来一半高，所有的台阶都变成墙。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.scale",
+        "value": 0.5,
+        "durationSeconds": 60
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_giant_clumsy",
+      "title": "巨人笨拙",
+      "description": "四十秒的 1.8 倍身型，进不了门，还容易被围。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "ATTRIBUTE",
+      "parameters": {
+        "attribute": "minecraft:generic.scale",
+        "value": 1.8,
+        "durationSeconds": 40
+      },
+      "enabled": true
+    },
+    {
+      "id": "bossbar_panic",
+      "title": "恐慌条",
+      "description": "屏幕上方浮出一条紫色横幅：有人在倒数。十秒。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "BOSSBAR",
+      "parameters": {
+        "text": "有人在倒数",
+        "seconds": 10
+      },
+      "enabled": true
+    },
+    {
+      "id": "particle_ash",
+      "title": "满脸灰",
+      "description": "一阵火粒子扑在脸上，什么都没烧着，就是很呛。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "PARTICLE",
+      "parameters": {
+        "type": "flame",
+        "seconds": 4
+      },
+      "enabled": true
+    },
+    {
+      "id": "title_mock",
+      "title": "嘲讽字幕",
+      "description": "屏幕打出你走得很慢，副标题：我看完了。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "TITLE",
+      "parameters": {
+        "text": "你走得很慢",
+        "subtitle": "我看完了",
+        "seconds": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "sound_creeper",
+      "title": "身后的嘶嘶声",
+      "description": "耳边响起苦力怕点燃的声音，回头什么都没有。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SOUND",
+      "parameters": {
+        "sound": "minecraft:entity.creeper.primed"
+      },
+      "enabled": true
+    },
+    {
+      "id": "hurt_pinch",
+      "title": "被掐了一下",
+      "description": "一点五点的魔法伤害，死不了，但会疼。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "HURT",
+      "parameters": {
+        "amount": 1.5
+      },
+      "enabled": true
+    },
+    {
+      "id": "announce_roast",
+      "title": "公开处刑",
+      "description": "全体收到一句：有人把整座矿洞挖空了，只带回三块煤。",
+      "alignment": "bad",
+      "targetMode": "ALL",
+      "executor": "ANNOUNCE",
+      "parameters": {
+        "text": "有人把整座矿洞挖空了，只带回三块煤。"
+      },
+      "enabled": true
+    },
+    {
+      "id": "scatter_three",
+      "title": "掉三件东西",
+      "description": "背包里随机三件物品被丢在脚边，得自己捡回来。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SCATTER_INVENTORY",
+      "parameters": {
+        "count": 3
+      },
+      "enabled": true
+    },
+    {
+      "id": "shuffle_bag",
+      "title": "背包洗牌",
+      "description": "背包里的东西顺序被打乱，找东西要重新翻。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "SHUFFLE_INVENTORY",
+      "parameters": {},
+      "enabled": true
+    },
+    {
+      "id": "drop_hands",
+      "title": "手上东西掉落",
+      "description": "双手拿着的东西会被丢到地上。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "DROP_EQUIPMENT",
+      "parameters": {
+        "mode": "HANDS"
+      },
+      "enabled": true
+    },
+    {
+      "id": "xp_drain",
+      "title": "经验蒸发",
+      "description": "五级经验凭空消失，附魔台又要等一会儿了。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "XP",
+      "parameters": {
+        "levels": -5
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_hunger_gnaw",
+      "title": "胃里空空",
+      "description": "四十秒的饥饿效果，饱食度掉得比平时快。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:hunger",
+        "durationSeconds": 40,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_nausea_wave",
+      "title": "天旋地转",
+      "description": "二十秒的反胃，画面会一直晃。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:nausea",
+        "durationSeconds": 20,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_blind_dust",
+      "title": "尘土迷眼",
+      "description": "二十秒失明，只能靠记忆走路。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:blindness",
+        "durationSeconds": 20,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_weak_knees",
+      "title": "膝盖发软",
+      "description": "四十五秒的虚弱，砍怪要多砍两下。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:weakness",
+        "durationSeconds": 45,
+        "amplifier": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "fx_unlucky",
+      "title": "今天不宜出门",
+      "description": "一分钟的不幸，钓鱼和开箱都会差一点。",
+      "alignment": "bad",
+      "targetMode": "SINGLE",
+      "executor": "EFFECT",
+      "parameters": {
+        "effect": "minecraft:unluck",
+        "durationSeconds": 60,
+        "amplifier": 0
+      },
+      "enabled": true
+    }
+  ]
+}
