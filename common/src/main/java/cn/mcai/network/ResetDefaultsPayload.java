@@ -14,7 +14,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * <ul>
  *   <li>{@link #MODEL}：接口地址、模型名、预设、思考等级、AI 开关（密钥与人设不动）；</li>
  *   <li>{@link #PACE}：抽牌间隔、开口时间、轮数、抽牌数、发言间隔、超时、token 上限；</li>
- *   <li>{@link #VOICE}：语音开关、接口、模型名/音色、音量（密钥、已扫描的音色和目录不动）。</li>
+ *   <li>{@link #VOICE}：语音开关、接口、模型名/音色、音量（密钥、已扫描的音色和目录不动）；</li>
+ *   <li>{@link #FLOW}：摊牌 / 思考 / 求情三个阶段的冻结开关（见 {@code FlowSettings}）。</li>
  * </ul>
  *
  * <p>人物设定页没有“参数”，那一页的按钮在客户端直接把编辑框换回出厂人设，
@@ -24,6 +25,7 @@ public record ResetDefaultsPayload(String section) implements CustomPacketPayloa
     public static final String MODEL = "model";
     public static final String PACE = "pace";
     public static final String VOICE = "voice";
+    public static final String FLOW = "flow";
     public static final int MAX_SECTION = 16;
 
     public static final Type<ResetDefaultsPayload> TYPE =

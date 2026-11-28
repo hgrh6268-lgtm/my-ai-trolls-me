@@ -4,6 +4,8 @@ import cn.mcai.config.McAiConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.net.ConnectException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -21,6 +23,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -197,6 +200,148 @@ public final class AiClient {
 
     private static final int RETRY_EXTRA_TOKENS = 1_200;
     private static final int RETRY_TOKEN_CAP = 2_200;
+
+    // ------------------------------------------------------------------ 流式
+
+    /**
+     * 跑 SSE 的线程：读响应体是阻塞的，不能占着服务端线程，也不能占 HttpClient 的公共池。
+     *
+     * <p>守护线程 + 无上限：模型卡住不吐字时最多挂住一条线程，不影响游戏。</p>
+     */
+    private static final java.util.concurrent.ExecutorService STREAM_POOL =
+            java.util.concurrent.Executors.newCachedThreadPool(runnable -> {
+                Thread thread = new Thread(runnable, "mcai-sse");
+                thread.setDaemon(true);
+                return thread;
+            });
+
+    /**
+     * 普通聊天补全（流式）：模型每多吐一点，就回调一次“**到此刻为止的全文**”。
+     *
+     * <p>回调给的是整段快照而不是增量：网络丢一片、重发一次、甚至中途清屏，都不会错位。
+     * 服务端不支持流式（HTTP 错误/空流）时自动退回非流式，并先回调空串把屏幕清掉。</p>
+     */
+    public CompletableFuture<String> completeStream(String system, List<AiMessage> messages,
+                                                    Consumer<String> onText) {
+        return completeStream(system, messages, defaultChatTokens, onText);
+    }
+
+    public CompletableFuture<String> completeStream(String system, List<AiMessage> messages,
+                                                    int maxTokens, Consumer<String> onText) {
+        String body = AiJson.chatRequest(model, system, messages, maxTokens, ThinkingLevel.OFF, true);
+        return streamJson(body, decoder -> {
+                    if (onText != null) {
+                        onText.accept(decoder.content());
+                    }
+                })
+                .thenApply(decoder -> AiJson.chatTextFromStream(decoder.content(),
+                        decoder.finishReason()))
+                .handle((text, error) -> {
+                    if (error == null) {
+                        return CompletableFuture.completedFuture(text);
+                    }
+                    Throwable cause = unwrap(error);
+                    LOGGER.warn("流式补全不可用，退回非流式: {}", brief(cause));
+                    if (onText != null) {
+                        onText.accept("");
+                    }
+                    return complete(system, messages, maxTokens);
+                })
+                .thenCompose(Function.identity());
+    }
+
+    /**
+     * 决策调用（流式）：把工具参数里 {@code announcement} 的值边生成边回调出去。
+     *
+     * <p>裁决的台词不是普通正文，而是工具调用 JSON 里的一个字段，所以这里用
+     * {@link JsonFieldTap} 从碎片化参数里实时抠字。解析失败/服务端不支持流式时退回
+     * {@link #decide}，并在退回前回调空串清屏。</p>
+     */
+    public CompletableFuture<AiDecision> decideStream(String system, String user,
+                                                      List<String> candidateIds,
+                                                      List<PlayerRef> playerRefs,
+                                                      int maxTokens, List<String> dossierIds,
+                                                      Consumer<String> onText) {
+        List<String> ids = candidateIds == null ? List.of()
+                : candidateIds.stream().filter(Objects::nonNull).toList();
+        List<PlayerRef> refs = playerRefs == null ? List.of()
+                : playerRefs.stream().filter(Objects::nonNull).toList();
+        List<String> dossiers = dossierIds == null ? List.of() : dossierIds;
+        String body = AiJson.decisionRequest(model, system, user, ids, refs, maxTokens,
+                thinkingLevel, 1_600, dossiers, true);
+        JsonFieldTap tap = new JsonFieldTap("announcement");
+        return streamJson(body, decoder -> {
+                    if (onText != null) {
+                        onText.accept(tap.update(decoder.toolArgs()));
+                    }
+                })
+                .thenApply(decoder -> AiJson.decisionFromStream(decoder.toolArgs(),
+                        decoder.content(), decoder.finishReason(), ids))
+                .handle((decision, error) -> {
+                    if (error == null) {
+                        return CompletableFuture.completedFuture(decision);
+                    }
+                    Throwable cause = unwrap(error);
+                    LOGGER.warn("流式裁决不可用，退回非流式: {}", brief(cause));
+                    if (onText != null) {
+                        onText.accept("");
+                    }
+                    return decide(system, user, ids, refs, maxTokens, dossiers);
+                })
+                .thenCompose(Function.identity());
+    }
+
+    /** 发一次流式请求，逐行喂给解码器；返回跑完的解码器。 */
+    private CompletableFuture<SseDecoder> streamJson(String jsonBody, Consumer<SseDecoder> onUpdate) {
+        HttpRequest request;
+        try {
+            HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(completionsUrl))
+                    .timeout(Duration.ofSeconds(timeoutSeconds))
+                    .header("Content-Type", "application/json; charset=utf-8")
+                    .header("Accept", "text/event-stream")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8));
+            if (!apiKey.isBlank()) {
+                builder.header("Authorization", "Bearer " + apiKey);
+            }
+            request = builder.build();
+        } catch (RuntimeException e) {
+            return CompletableFuture.failedFuture(new AiException("无法构造 AI 请求", e));
+        }
+
+        return http.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream())
+                .orTimeout(timeoutSeconds + 5L, TimeUnit.SECONDS)
+                .thenApplyAsync(response -> {
+                    int status = response.statusCode();
+                    if (status < 200 || status >= 300) {
+                        try {
+                            response.body().close();
+                        } catch (java.io.IOException ignored) {
+                            // 关不掉也无所谓
+                        }
+                        throw new AiException(status, "AI 服务返回 HTTP " + status);
+                    }
+                    SseDecoder decoder = new SseDecoder();
+                    try (BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(response.body(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            decoder.accept(line);
+                            if (onUpdate != null) {
+                                onUpdate.accept(decoder);
+                            }
+                        }
+                    } catch (java.io.IOException e) {
+                        throw new AiException("读取流式响应失败: "
+                                + e.getClass().getSimpleName(), e);
+                    }
+                    if (decoder.chunks() == 0
+                            && decoder.content().isEmpty() && decoder.toolArgs().isEmpty()) {
+                        throw new AiException("AI 流式响应为空");
+                    }
+                    return decoder;
+                }, STREAM_POOL)
+                .orTimeout(2L * timeoutSeconds + 10L, TimeUnit.SECONDS);
+    }
 
     // ------------------------------------------------------------------ 内部
 

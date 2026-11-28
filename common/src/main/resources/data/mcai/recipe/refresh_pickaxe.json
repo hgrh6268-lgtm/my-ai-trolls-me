@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mcai:refresh_stick"
+    },
+    {
+      "tag": "minecraft:pickaxes"
+    }
+  ],
+  "result": {
+    "id": "mcai:refresh_pickaxe",
+    "count": 1
+  }
+}

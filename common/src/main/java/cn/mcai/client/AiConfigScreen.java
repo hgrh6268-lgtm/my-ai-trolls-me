@@ -5,6 +5,7 @@ import cn.mcai.ai.ThinkingLevel;
 import cn.mcai.config.EditableConfig;
 import cn.mcai.config.McAiConfig;
 import cn.mcai.config.ModelProvider;
+import cn.mcai.config.OutputMode;
 import cn.mcai.config.PersonaPresets;
 import cn.mcai.config.TtsProvider;
 import cn.mcai.config.TtsSettings;
@@ -83,6 +84,15 @@ public class AiConfigScreen extends Screen {
     private String ttsApiVoice;
     private String ttsApiKeyInput = "";
     private int ttsVolume = TtsSettings.DEFAULT_VOLUME;
+    /** 「表现」页：摊牌 / 思考 / 求情三段要不要停世界。 */
+    private boolean freezeOnRoll;
+    private boolean freezeOnThinking;
+    private boolean freezeOnPlead;
+    /** 冻结时在屏幕上方显示倒计时。 */
+    private boolean freezeTimer = true;
+    /** 台词显示方式与匀速字速（0.12.0）。 */
+    private OutputMode outputMode = OutputMode.OFF;
+    private String cpsText = "12";
     /** 面板里“音色目录”输入框的内容；只在这里存，点扫描才提交。 */
     private String voiceRootInput = "";
     private String aiName = McAiConfig.DEFAULT_NAME;
@@ -138,7 +148,7 @@ public class AiConfigScreen extends Screen {
             c = new EditableConfig("http://127.0.0.1:8080/v1", "qwen3.5-9b-abliterated", "LOCAL",
                     "", "你是界灵。", true, "MEDIUM", false, "", 300, 30, 1, 5, 24, 48, 45,
                     220, 180, "http://127.0.0.1:9880", "GPT_SOVITS", "", "tts-1", "alloy", 85,
-                    McAiConfig.DEFAULT_NAME);
+                    false, false, true, true, "OFF", 12, McAiConfig.DEFAULT_NAME);
         }
         this.voiceNames = sync.voiceNames() == null ? List.of() : sync.voiceNames();
         this.hasApiKey = sync.hasApiKey();
@@ -165,6 +175,12 @@ public class AiConfigScreen extends Screen {
         this.ttsModel = c.ttsModel() == null ? "" : c.ttsModel();
         this.ttsApiVoice = c.ttsApiVoice() == null ? "" : c.ttsApiVoice();
         this.ttsVolume = Math.max(0, Math.min(100, c.ttsVolume()));
+        this.freezeOnRoll = c.freezeOnRoll();
+        this.freezeOnThinking = c.freezeOnThinking();
+        this.freezeOnPlead = c.freezeOnPlead();
+        this.freezeTimer = c.freezeTimer();
+        this.outputMode = OutputMode.fromName(c.outputMode());
+        this.cpsText = Integer.toString(cn.mcai.ai.SpeechTiming.clampCps(c.revealCps()));
         this.aiName = McAiConfig.sanitizeName(c.name());
         this.voiceRootInput = readVoiceRoot(sync.json());
         if (sync.message() != null && !sync.message().isBlank()) {
@@ -264,19 +280,23 @@ public class AiConfigScreen extends Screen {
         this.btnH = Math.max(14, Math.min(20, this.rowH - 2));
         this.tabH = Math.max(16, Math.min(20, this.rowH - 1));
 
-        int tabW = Math.min(112, (this.contentWidth - GAP * 3) / 4);
-        int tabTotal = tabW * 4 + GAP * 3;
+        int tabW = Math.min(112, (this.contentWidth - GAP * 4) / 5);
+        int tabTotal = tabW * 5 + GAP * 4;
         int tabX = (this.width - tabTotal) / 2;
+        // 窄窗口里每个标签只有 47px 左右，四字标签会被挤掉，换成两字
+        boolean shortTabs = tabW < 60;
         addTab(tabX, tabW, 0, "模型");
         addTab(tabX + (tabW + GAP), tabW, 1, "裁决");
         addTab(tabX + (tabW + GAP) * 2, tabW, 2, "语音");
-        addTab(tabX + (tabW + GAP) * 3, tabW, 3, "人物设定");
+        addTab(tabX + (tabW + GAP) * 3, tabW, 3, shortTabs ? "人物" : "人物设定");
+        addTab(tabX + (tabW + GAP) * 4, tabW, 4, "表现");
 
         switch (this.page) {
             case 0 -> initModelPage();
             case 1 -> initPacePage();
             case 2 -> initVoicePage();
-            default -> initPromptPage();
+            case 3 -> initPromptPage();
+            default -> initFlowPage();
         }
         initBottom();
     }
@@ -288,6 +308,9 @@ public class AiConfigScreen extends Screen {
             // 基础版没扫出音色前不画“音色”那一行，行数也要跟着少一行
             case 2 -> this.showVoiceRow() ? 6 : 5;
             case 3 -> 2;
+            // 三个冻结开关 + 两个快捷按钮 + 倒计时 + 输出方式 (+ 字速)
+            // 跟随模型流式时字速不参与（模型自己决定快慢），那一行不画，行数少一行
+            case 4 -> this.outputMode == OutputMode.STREAM ? 5 : 6;
             default -> 5;
         };
     }
@@ -384,8 +407,8 @@ public class AiConfigScreen extends Screen {
                 "每隔多少秒自动抽一次牌（30–86400）。想立刻来一轮用 /mcai now。",
                 value -> this.cycleText = value);
         numberField(0, 1, "开口时间(秒)", this.pleaText,
-                "放话之后留给你们说话的时间（10–120 秒）。这段时间世界冻结，AI 只回话不动手；"
-                        + "倒计时从台词真正显示时开始。",
+                "放话之后留给你们说话的时间（10–120 秒）。这段时间 AI 只回话不动手；"
+                        + "世界停不停看「表现」页的“求情冻结”，倒计时从台词真正显示时开始。",
                 value -> this.pleaText = value);
 
         numberField(1, 0, "求情轮数", this.roundsText,
@@ -413,6 +436,101 @@ public class AiConfigScreen extends Screen {
                 "裁决决策最多生成多少 token，太小会返回不完整的 JSON。",
                 value -> this.decisionTokensText = value);
         // “恢复默认”统一放到底部那一排，四页都有；这里不再单独摆一个
+    }
+
+    // ---------------------------------------------------------------- 表现页
+
+    /**
+     * 「表现」页：世界在三个阶段里停不停。
+     *
+     * <p>以前整轮一冻到底，最难受的是思考那 5–15 秒只能原地干等；抽卡那一段
+     * 玩家本来就卡在抽卡界面里，冻不冻只影响世界跑不跑。所以拆成三个开关。</p>
+     */
+    private void initFlowPage() {
+        int half = columnWidth(2);
+        freezeToggle(0, 0, "摊牌时冻结",
+                "抽卡动画那几秒世界停不停。人在抽卡界面里本来就动不了，"
+                        + "这一项只决定怪会不会趁机靠近。",
+                this.freezeOnRoll, value -> this.freezeOnRoll = value);
+        freezeToggle(0, 1, "思考时冻结",
+                "AI 推演那 5–15 秒世界停不停。关掉就能同时干点别的——"
+                        + "代价是怪会动、会掉饥饿，站着不动也可能被打。",
+                this.freezeOnThinking, value -> this.freezeOnThinking = value);
+        freezeToggle(1, 0, "求情时冻结",
+                "开口倒计时那几十秒世界停不停。关掉的话玩家能跑远、挖方块甚至反杀，"
+                        + "裁决的“仪式感”会散掉。",
+                this.freezeOnPlead, value -> this.freezeOnPlead = value);
+
+        Button allFrozen = Button.builder(Component.literal("全部冻结（老行为）"), button -> {
+            this.freezeOnRoll = true;
+            this.freezeOnThinking = true;
+            this.freezeOnPlead = true;
+            this.status = "已改成整轮冻结；点“保存并关闭”才生效";
+            this.rebuildWidgets();
+        }).bounds(this.contentX + half + GAP, rowY(1), half, this.btnH).build();
+        allFrozen.active = this.canEdit;
+        this.addRenderableWidget(allFrozen);
+        this.fields.add(new Field("", this.contentX + half + GAP, rowY(1), half, this.btnH,
+                "一键回到 0.11.2 的行为：摊牌、思考、求情全都停世界。"));
+
+        Button allRunning = Button.builder(Component.literal("世界全不停"), button -> {
+            this.freezeOnRoll = false;
+            this.freezeOnThinking = false;
+            this.freezeOnPlead = false;
+            this.status = "已改成三段都不停世界；点“保存并关闭”才生效";
+            this.rebuildWidgets();
+        }).bounds(this.contentX, rowY(2), half, this.btnH).build();
+        allRunning.active = this.canEdit;
+        this.addRenderableWidget(allRunning);
+        this.fields.add(new Field("", this.contentX, rowY(2), half, this.btnH,
+                "三段全程世界照常运转：怪会动、会掉饥饿，只有 AI 的话和结算面板会打断你。"));
+
+        List<OutputMode> modes = List.of(OutputMode.values());
+        CycleField<OutputMode> modeButton = CycleField.create(this.contentX, rowY(4),
+                this.contentWidth, this.btnH, modes, modes.indexOf(this.outputMode),
+                mode -> Component.literal("输出方式：" + mode.label()), null,
+                value -> {
+                    boolean hadCps = this.outputMode != OutputMode.STREAM;
+                    this.outputMode = value;
+                    // 切到/切离“跟随模型流式”时，下面的字速行要跟着出现/消失
+                    if (hadCps != (value != OutputMode.STREAM)) {
+                        this.rebuildWidgets();
+                    }
+                });
+        modeButton.active = this.canEdit;
+        this.addRenderableWidget(modeButton);
+        this.fields.add(new Field("", this.contentX, rowY(4), this.contentWidth, this.btnH,
+                "跟随模型流式＝模型吐一个字，屏幕上出一个字，不等语音（最像“它正在说话”，"
+                        + "但声音会晚半秒到两秒）；等语音后匀速＝先合成好语音，再按声音长度逐字铺开，"
+                        + "字和声音同步；直接显示＝整句一次蹦出来（老行为）。"
+                        + "流式/匀速时，聊天栏那一行都要等屏幕上铺完才出现。"));
+
+        if (this.outputMode != OutputMode.STREAM) {
+            // 这一行只对“等语音后匀速”有意义：没语音就当固定字速用，有语音就按音频时长走
+            numberField(5, 0, "匀速字/秒", this.cpsText,
+                    "“等语音后匀速”用：没有语音时每秒铺几个字（4–40，默认 12）；"
+                            + "有语音时按音频时长走，这个值不生效。",
+                    value -> this.cpsText = value);
+        }
+
+        freezeToggle(3, 0, "冻结倒计时",
+                "冻结时在屏幕上方显示还要停多久（求情阶段是倒计时，AI 思考阶段显示已经停了多久）。"
+                        + "只影响你自己的显示，不改变世界停不停。",
+                this.freezeTimer, value -> this.freezeTimer = value);
+    }
+
+    private void freezeToggle(int row, int column, String label, String explain,
+                              boolean value, java.util.function.Consumer<Boolean> setter) {
+        int columnW = columnWidth(2);
+        int x = this.contentX + column * (columnW + GAP);
+        CycleButton<Boolean> button = CycleButton.booleanBuilder(
+                        Component.literal(label + "：开"), Component.literal(label + "：关"))
+                .withInitialValue(value)
+                .create(x, rowY(row), columnW, this.btnH, Component.literal(label),
+                        (widget, newValue) -> setter.accept(newValue));
+        button.active = this.canEdit;
+        this.addRenderableWidget(button);
+        this.fields.add(new Field("", x, rowY(row), columnW, this.btnH, explain));
     }
 
     // ---------------------------------------------------------------- 语音页
@@ -798,6 +916,7 @@ public class AiConfigScreen extends Screen {
             case 0 -> "恢复模型页默认：接口地址、模型名、预设、思考等级、AI 开关；Key 与人设保留。";
             case 1 -> "恢复裁决页默认：抽牌间隔、开口时间、轮数、抽牌数、发言间隔、超时与 token 上限。";
             case 2 -> "恢复语音页默认：语音开关、接口、模型名/音色、音量；密钥与已扫描的音色保留。";
+            case 4 -> "恢复表现页默认：摊牌不冻结、思考不冻结、求情冻结（世界只在开口时间里停）。";
             default -> "把编辑框换回出厂人设（名字保留）；点两次才生效，且要点“保存并关闭”才真正写入。";
         };
     }
@@ -814,6 +933,7 @@ public class AiConfigScreen extends Screen {
         String section = switch (this.page) {
             case 0 -> ResetDefaultsPayload.MODEL;
             case 2 -> ResetDefaultsPayload.VOICE;
+            case 4 -> ResetDefaultsPayload.FLOW;
             default -> ResetDefaultsPayload.PACE;
         };
         this.confirmPersonaReset = false;
@@ -1006,6 +1126,14 @@ public class AiConfigScreen extends Screen {
         o.addProperty("ttsModel", this.ttsModel);
         o.addProperty("ttsApiVoice", this.ttsApiVoice);
         o.addProperty("ttsVolume", this.ttsVolume);
+        o.addProperty("freezeOnRoll", this.freezeOnRoll);
+        o.addProperty("freezeOnThinking", this.freezeOnThinking);
+        o.addProperty("freezeOnPlead", this.freezeOnPlead);
+        o.addProperty("freezeTimer", this.freezeTimer);
+        o.addProperty("outputMode", this.outputMode.name());
+        o.addProperty("revealCps", cn.mcai.ai.SpeechTiming.clampCps(
+                parseInt(this.cpsText, cn.mcai.ai.SpeechTiming.MIN_CPS,
+                        cn.mcai.ai.SpeechTiming.MAX_CPS, cn.mcai.ai.SpeechTiming.DEFAULT_CPS)));
         ClientNet.send(new ConfigUpdatePayload(o.toString()));
         this.onClose();
     }
@@ -1085,6 +1213,7 @@ public class AiConfigScreen extends Screen {
         return switch (this.page) {
             case 0 -> "选一个预设可自动填地址；Key 只存本地，不会同步给别人。";
             case 1 -> "把鼠标移到任一项上，这里会解释它什么时候生效、单位是什么。";
+            case 4 -> "世界停不停按阶段分开设；这三项只影响世界是否运转，不改变你能不能动。";
             case 2 -> this.ttsProvider == TtsProvider.GPT_SOVITS
                     ? "音色目录由你自己填：点“扫描”才会读那个文件夹，不填就不扫。"
                     : "语音接口与音量；面板音量会和游戏里的“语音”滑块相乘。";

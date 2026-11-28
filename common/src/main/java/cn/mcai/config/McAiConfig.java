@@ -203,7 +203,7 @@ public final class McAiConfig {
                     s.prompt(), s.enabled(), s.cycleSeconds(), s.pleaSeconds(),
                     s.maxPleadRounds(), s.drawCount(), s.autoChatMinSeconds(),
                     s.autoChatMaxSeconds(), s.requestTimeoutSeconds(), s.maxChatTokens(),
-                    s.maxDecisionTokens(), s.thinkingLevel(), tts, s.name()));
+                    s.maxDecisionTokens(), s.thinkingLevel(), tts, s.flow(), s.name()));
             saveLocked();
         }
     }
@@ -221,7 +221,7 @@ public final class McAiConfig {
                     now.prompt(), now.enabled(), now.cycleSeconds(), now.pleaSeconds(),
                     now.maxPleadRounds(), now.drawCount(), now.autoChatMinSeconds(),
                     now.autoChatMaxSeconds(), now.requestTimeoutSeconds(), now.maxChatTokens(),
-                    now.maxDecisionTokens(), now.thinkingLevel(), tts, now.name()));
+                    now.maxDecisionTokens(), now.thinkingLevel(), tts, now.flow(), now.name()));
             saveLocked();
         }
         LOGGER.info(why);
@@ -291,6 +291,12 @@ public final class McAiConfig {
         o.addProperty("name", s.name());
         o.addProperty("enabled", s.enabled());
         o.addProperty("thinkingLevel", s.thinkingLevel().name());
+        o.addProperty("freezeOnRoll", s.flow().freezeOnRoll());
+        o.addProperty("freezeOnThinking", s.flow().freezeOnThinking());
+        o.addProperty("freezeOnPlead", s.flow().freezeOnPlead());
+        o.addProperty("freezeTimer", s.flow().freezeTimer());
+        o.addProperty("outputMode", s.flow().outputMode().name());
+        o.addProperty("revealCps", s.flow().revealCps());
         o.addProperty("ttsEnabled", s.tts().enabled());
         o.addProperty("voice", s.tts().activeVoiceName());
         o.addProperty("cycleSeconds", s.cycleSeconds());
@@ -354,6 +360,13 @@ public final class McAiConfig {
                 optString(o, "ttsApiVoice") == null ? d.tts().apiVoice()
                         : optString(o, "ttsApiVoice"),
                 optInt(o, "ttsVolume", d.tts().volumePercent()),
+                optBoolean(o, "freezeOnRoll", d.flow().freezeOnRoll()),
+                optBoolean(o, "freezeOnThinking", d.flow().freezeOnThinking()),
+                optBoolean(o, "freezeOnPlead", d.flow().freezeOnPlead()),
+                optBoolean(o, "freezeTimer", d.flow().freezeTimer()),
+                optString(o, "outputMode") == null ? d.flow().outputMode().name()
+                        : optString(o, "outputMode"),
+                optInt(o, "revealCps", d.flow().revealCps()),
                 sanitizeName(optString(o, "name"))
         );
     }
@@ -416,7 +429,11 @@ public final class McAiConfig {
                             TtsSettings.normalizeApiVoice(c.ttsApiVoice()),
                             Math.max(TtsSettings.MIN_VOLUME,
                                     Math.min(TtsSettings.MAX_VOLUME, c.ttsVolume())),
-                            c.ttsEnabled()), requireValidName(c.name())));
+                            c.ttsEnabled()),
+                    new FlowSettings(c.freezeOnRoll(), c.freezeOnThinking(), c.freezeOnPlead(),
+                            c.freezeTimer(), OutputMode.fromName(c.outputMode()),
+                            cn.mcai.ai.SpeechTiming.clampCps(c.revealCps())),
+                    requireValidName(c.name())));
             saveLocked();
         }
     }
@@ -433,7 +450,7 @@ public final class McAiConfig {
                     s.prompt(), s.enabled(), d.cycleSeconds(), d.pleaSeconds(),
                     d.maxPleadRounds(), d.drawCount(), d.autoChatMinSeconds(),
                     d.autoChatMaxSeconds(), d.requestTimeoutSeconds(), d.maxChatTokens(),
-                    d.maxDecisionTokens(), d.thinkingLevel(), s.tts(), s.name());
+                    d.maxDecisionTokens(), d.thinkingLevel(), s.tts(), s.flow(), s.name());
             current.set(next);
             saveLocked();
             return next;
@@ -453,7 +470,7 @@ public final class McAiConfig {
                     s.prompt(), d.enabled(), s.cycleSeconds(), s.pleaSeconds(),
                     s.maxPleadRounds(), s.drawCount(), s.autoChatMinSeconds(),
                     s.autoChatMaxSeconds(), s.requestTimeoutSeconds(), s.maxChatTokens(),
-                    s.maxDecisionTokens(), d.thinkingLevel(), s.tts(), s.name());
+                    s.maxDecisionTokens(), d.thinkingLevel(), s.tts(), s.flow(), s.name());
             current.set(next);
             saveLocked();
             return next;
@@ -482,6 +499,26 @@ public final class McAiConfig {
         }
     }
 
+    /**
+     * 一键把「表现」页恢复成出厂值：三个冻结开关。
+     *
+     * <p>其它页的东西一律不动——这一页只管“世界停不停”。</p>
+     */
+    public Snapshot resetFlow() {
+        FlowSettings d = FlowSettings.defaults();
+        synchronized (lock) {
+            Snapshot s = current.get();
+            Snapshot next = new Snapshot(s.endpoint(), s.model(), s.provider(), s.apiKey(),
+                    s.prompt(), s.enabled(), s.cycleSeconds(), s.pleaSeconds(),
+                    s.maxPleadRounds(), s.drawCount(), s.autoChatMinSeconds(),
+                    s.autoChatMaxSeconds(), s.requestTimeoutSeconds(), s.maxChatTokens(),
+                    s.maxDecisionTokens(), s.thinkingLevel(), s.tts(), d, s.name());
+            current.set(next);
+            saveLocked();
+            return next;
+        }
+    }
+
     /** 切换音色：写入新的参考音频、朗读文本与当前音色名。 */
     public void applyVoice(TtsVoice voice) {
         Objects.requireNonNull(voice, "voice");
@@ -492,7 +529,7 @@ public final class McAiConfig {
                     s.maxPleadRounds(), s.drawCount(), s.autoChatMinSeconds(),
                     s.autoChatMaxSeconds(), s.requestTimeoutSeconds(), s.maxChatTokens(),
                     s.maxDecisionTokens(), s.thinkingLevel(), s.tts().withVoice(voice),
-                    s.name()));
+                    s.flow(), s.name()));
             saveLocked();
         }
     }
@@ -565,6 +602,11 @@ public final class McAiConfig {
 
     public boolean enabled() {
         return current.get().enabled();
+    }
+
+    /** 「表现」页的三个冻结开关；旧配置没有这一节时是默认值。 */
+    public FlowSettings flow() {
+        return current.get().flow();
     }
 
     public int cycleSeconds() {
@@ -722,7 +764,13 @@ public final class McAiConfig {
 
         return new Snapshot(endpoint, model, provider, apiKey, prompt, enabled, cycle, plea,
                 rounds, drawCount, autoMin, autoMax, timeout, chatTokens, decisionTokens,
-                thinking, tts, sanitizeName(optString(o, "name")));
+                thinking, tts, parseFlow(o.get("flow")),
+                sanitizeName(optString(o, "name")));
+    }
+
+    /** 旧配置文件没有 {@code flow} 节点：缺什么就用默认值，不报错也不会把整份配置判成非法。 */
+    private static FlowSettings parseFlow(JsonElement element) {
+        return FlowSettings.fromJson(element);
     }
 
     private static TtsSettings parseTts(JsonElement element) {
@@ -826,6 +874,7 @@ public final class McAiConfig {
         o.addProperty("maxChatTokens", s.maxChatTokens());
         o.addProperty("maxDecisionTokens", s.maxDecisionTokens());
         o.addProperty("thinkingLevel", s.thinkingLevel().name());
+        o.add("flow", s.flow().toJson());
         if (!HOST_NAMES.isEmpty()) {
             com.google.gson.JsonArray hosts = new com.google.gson.JsonArray();
             for (String name : HOST_NAMES) {
@@ -1103,6 +1152,7 @@ public final class McAiConfig {
             int maxDecisionTokens,
             ThinkingLevel thinkingLevel,
             TtsSettings tts,
+            FlowSettings flow,
             String name
     ) {
 
@@ -1113,6 +1163,7 @@ public final class McAiConfig {
             Objects.requireNonNull(prompt, "prompt");
             Objects.requireNonNull(thinkingLevel, "thinkingLevel");
             Objects.requireNonNull(tts, "tts");
+            Objects.requireNonNull(flow, "flow");
             apiKey = apiKey == null ? "" : apiKey.strip();
             name = (name == null || name.isBlank()) ? DEFAULT_NAME : name.strip();
         }
@@ -1136,6 +1187,7 @@ public final class McAiConfig {
                     180,
                     ThinkingLevel.MEDIUM,
                     TtsSettings.defaults(),
+                    FlowSettings.defaults(),
                     DEFAULT_NAME
             );
         }
@@ -1144,28 +1196,28 @@ public final class McAiConfig {
             return new Snapshot(endpoint, model, provider, apiKey, newPrompt, enabled,
                     cycleSeconds, pleaSeconds, maxPleadRounds, drawCount,
                     autoChatMinSeconds, autoChatMaxSeconds, requestTimeoutSeconds,
-                    maxChatTokens, maxDecisionTokens, thinkingLevel, tts, name);
+                    maxChatTokens, maxDecisionTokens, thinkingLevel, tts, flow, name);
         }
 
         public Snapshot withEndpoint(String newEndpoint) {
             return new Snapshot(newEndpoint, model, provider, apiKey, prompt, enabled,
                     cycleSeconds, pleaSeconds, maxPleadRounds, drawCount,
                     autoChatMinSeconds, autoChatMaxSeconds, requestTimeoutSeconds,
-                    maxChatTokens, maxDecisionTokens, thinkingLevel, tts, name);
+                    maxChatTokens, maxDecisionTokens, thinkingLevel, tts, flow, name);
         }
 
         public Snapshot withTts(TtsSettings newTts) {
             return new Snapshot(endpoint, model, provider, apiKey, prompt, enabled,
                     cycleSeconds, pleaSeconds, maxPleadRounds, drawCount,
                     autoChatMinSeconds, autoChatMaxSeconds, requestTimeoutSeconds,
-                    maxChatTokens, maxDecisionTokens, thinkingLevel, newTts, name);
+                    maxChatTokens, maxDecisionTokens, thinkingLevel, newTts, flow, name);
         }
 
         public Snapshot withEnabled(boolean newEnabled) {
             return new Snapshot(endpoint, model, provider, apiKey, prompt, newEnabled,
                     cycleSeconds, pleaSeconds, maxPleadRounds, drawCount,
                     autoChatMinSeconds, autoChatMaxSeconds, requestTimeoutSeconds,
-                    maxChatTokens, maxDecisionTokens, thinkingLevel, tts, name);
+                    maxChatTokens, maxDecisionTokens, thinkingLevel, tts, flow, name);
         }
 
         /** 面板保存时用：数字项已由调用方夹进合法区间。 */
@@ -1174,7 +1226,11 @@ public final class McAiConfig {
                     c.apiKey(), c.prompt(), c.enabled(), c.cycleSeconds(), c.pleaSeconds(),
                     c.maxPleadRounds(), c.drawCount(), c.autoChatMinSeconds(),
                     c.autoChatMaxSeconds(), c.requestTimeoutSeconds(), c.maxChatTokens(),
-                    c.maxDecisionTokens(), thinkingLevel, newTts, c.name());
+                    c.maxDecisionTokens(), thinkingLevel, newTts,
+                    new FlowSettings(c.freezeOnRoll(), c.freezeOnThinking(), c.freezeOnPlead(),
+                            c.freezeTimer(), OutputMode.fromName(c.outputMode()),
+                            cn.mcai.ai.SpeechTiming.clampCps(c.revealCps())),
+                    c.name());
         }
     }
 }

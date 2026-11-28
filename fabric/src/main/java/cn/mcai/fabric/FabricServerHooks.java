@@ -63,6 +63,14 @@ public final class FabricServerHooks implements ServerHooks {
     }
 
     @Override
+    public void beforeBlockBreak(java.util.function.Predicate<BlockBreakEvent> action) {
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
+                action.test(new BlockBreakEvent(
+                        world instanceof ServerLevel level ? level : null,
+                        player, pos, state)));
+    }
+
+    @Override
     public void afterBlockBreak(Consumer<BlockBreakEvent> action) {
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) ->
                 action.accept(new BlockBreakEvent(

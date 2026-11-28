@@ -2,6 +2,7 @@ package cn.mcai;
 
 import cn.mcai.action.ActionDefinition;
 import cn.mcai.action.ActionLibrary;
+import cn.mcai.action.GameActionExecutor;
 import cn.mcai.ai.AiClient;
 import cn.mcai.ai.ThinkingLevel;
 import cn.mcai.config.McAiConfig;
@@ -13,6 +14,8 @@ import cn.mcai.event.GameEventLog;
 import cn.mcai.item.ForgetRitual;
 import cn.mcai.item.ForgetStun;
 import cn.mcai.item.McItems;
+import cn.mcai.item.RecoverRitual;
+import cn.mcai.item.RefreshState;
 import cn.mcai.session.PlayerTags;
 import cn.mcai.config.PersonaPresets;
 import cn.mcai.network.ActionAdminPayload;
@@ -21,6 +24,8 @@ import cn.mcai.network.ConfigRequestPayload;
 import cn.mcai.network.PersonaAdminPayload;
 import cn.mcai.network.PersonaListPayload;
 import cn.mcai.network.ResetDefaultsPayload;
+import cn.mcai.network.SpeechPayload;
+import cn.mcai.network.SpeechStreamPayload;
 import cn.mcai.network.ConfigSyncPayload;
 import cn.mcai.network.ConfigUpdatePayload;
 import cn.mcai.network.AiStatusPayload;
@@ -44,19 +49,30 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 public final class McAiMod {
@@ -171,6 +187,8 @@ public final class McAiMod {
         network.s2c(TestResultPayload.TYPE, TestResultPayload.STREAM_CODEC);
         network.s2c(RevealPayload.TYPE, RevealPayload.STREAM_CODEC);
         network.s2c(TtsAudioPayload.TYPE, TtsAudioPayload.STREAM_CODEC);
+        network.s2c(SpeechPayload.TYPE, SpeechPayload.STREAM_CODEC);
+        network.s2c(SpeechStreamPayload.TYPE, SpeechStreamPayload.STREAM_CODEC);
         network.s2c(ActionListPayload.TYPE, ActionListPayload.STREAM_CODEC);
         network.s2c(PersonaListPayload.TYPE, PersonaListPayload.STREAM_CODEC);
     }
@@ -273,6 +291,10 @@ public final class McAiMod {
                 summary = "语音页已恢复默认：接口 " + next.tts().endpoint() + "｜音量 "
                         + next.tts().volumePercent() + "%（密钥与已扫描的音色保留）";
             }
+            case ResetDefaultsPayload.FLOW -> {
+                var next = config.resetFlow();
+                summary = "表现页已恢复默认：" + next.flow().freezeSummary();
+            }
             default -> {
                 var next = config.resetPace();
                 summary = "裁决页已恢复默认：抽牌间隔 " + next.cycleSeconds() + " 秒｜开口 "
@@ -285,6 +307,18 @@ public final class McAiMod {
             current.onConfigChanged();
         }
         return summary;
+    }
+
+    /** 状态行里的冻结补充说明：能倒计时就说还剩几秒，说不准就只说“计时中”。 */
+    private static String freezeDetail(AiDirector director) {
+        int left = director == null ? 0 : director.freezeSecondsLeft();
+        if (left > 0) {
+            return "（还剩 " + left + " 秒）";
+        }
+        if (left < 0) {
+            return "（时长未知，正在等模型）";
+        }
+        return "";
     }
 
     /** {@code /mcai reset [model|pace|voice]}：和面板底部那颗按钮走同一套逻辑。 */
@@ -659,11 +693,17 @@ public final class McAiMod {
             AiStatus.reset(server);
             ForgetRitual.reset();
             ForgetStun.reset();
+            RecoverRitual.reset();
+            LOCK_HINT_AT.clear();
         });
 
         hooks.onServerTick(server -> {
+            // 效果到期还原必须无条件运行：以前挂在 AiDirector.tick() 里，
+            // AI 没连上/被关掉时整条 tick 都不跑，体型改写就永久留下了。
+            GameActionExecutor.tick(server);
             ForgetRitual.tick(server);
             ForgetStun.tick(server);
+            RecoverRitual.tick(server);
             AiDirector current = director;
             if (current == null) {
                 if (FreezeController.isFrozen()) {
@@ -709,6 +749,10 @@ public final class McAiMod {
         });
 
         hooks.afterDeath((entity, source) -> {
+            // 复活会换 ServerPlayer 对象，临时改动必须跟着这一命一起结束
+            if (entity instanceof ServerPlayer serverPlayer) {
+                GameActionExecutor.clearPlayerEffects(serverPlayer);
+            }
             AiDirector current = director;
             if (current != null) {
                 current.memory().death(entity, source);
@@ -734,11 +778,92 @@ public final class McAiMod {
         });
 
         hooks.onPlayerLeave(player -> {
+            // 退出后 10 分钟内重连还算同一条记录；这里不硬清，靠 tick 的宽限兜底。
             AiDirector current = director;
             if (current != null) {
                 current.memory().playerLeft(player);
             }
         });
+
+        registerRefreshHooks(hooks);
+    }
+
+    // ------------------------------------------------------------------ 刷新系列
+
+    /** 锁定提示的节流：连续挖同一格时别把 actionbar 刷爆。 */
+    private static final Map<UUID, Long> LOCK_HINT_AT = new HashMap<>();
+
+    private static void registerRefreshHooks(ServerHooks hooks) {
+        // 挖满 5 次：连方块都不让破（圣镐不是“挖不动矿”，是整个挖掘功能锁住）
+        hooks.beforeBlockBreak(event -> {
+            if (event.level() == null || !(event.player() instanceof ServerPlayer player)) {
+                return true;
+            }
+            ItemStack tool = player.getMainHandItem();
+            if (!McItems.isRefreshPickaxe(tool) || !RefreshState.isLocked(tool)) {
+                return true;
+            }
+            hintLocked(player);
+            return false;
+        });
+
+        // 挖掉任意方块：计数 +1，并在原处把同一个方块放回去（掉落已经正常结算过了）。
+        // 这是圣镐的副作用：石头、泥土、玻璃、箱子……挖完都在，只有掉落物留下。
+        hooks.afterBlockBreak(event -> {
+            if (event.level() == null || !(event.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            ItemStack tool = player.getMainHandItem();
+            if (!McItems.isRefreshPickaxe(tool)) {
+                return;
+            }
+            int used = RefreshState.usedCount(tool);
+            if (used >= RefreshState.MAX_MINES) {
+                return;
+            }
+            used += 1;
+            RefreshState.setUsedCount(tool, used);
+
+            // 原处重生：同一方块、同一状态（深层矿也还原成深层矿）
+            event.level().setBlockAndUpdate(event.pos(), event.state());
+            refreshBreakFx(event.level(), event.pos());
+
+            int left = RefreshState.MAX_MINES - used;
+            if (left <= 0) {
+                actionBar(player, "刷新圣镐已用尽 · 按住右键 20 秒恢复", ChatFormatting.RED);
+            } else {
+                actionBar(player, "方块已重生 · 还能挖 " + left + " 次", ChatFormatting.AQUA);
+            }
+        });
+    }
+
+    /** 挖掘瞬间的特效：紫罗兰附魔粒子 + 青白色光刺 + 晶簇音。 */
+    private static void refreshBreakFx(ServerLevel level, BlockPos pos) {
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 0.5;
+        double z = pos.getZ() + 0.5;
+        level.sendParticles(ParticleTypes.ENCHANT, x, y, z,
+                16, 0.45, 0.45, 0.45, 0.02);
+        level.sendParticles(ParticleTypes.END_ROD, x, y, z,
+                10, 0.35, 0.35, 0.35, 0.05);
+        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME,
+                SoundSource.BLOCKS, 0.5F, 1.7F);
+    }
+
+    private static void hintLocked(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        long now = server == null ? 0L : server.getTickCount();
+        Long last = LOCK_HINT_AT.get(player.getUUID());
+        if (last != null && now - last < 20L) {
+            return;
+        }
+        LOCK_HINT_AT.put(player.getUUID(), now);
+        actionBar(player, "刷新圣镐已锁定 · 按住右键 20 秒恢复", ChatFormatting.RED);
+    }
+
+    private static void actionBar(ServerPlayer player, String text, ChatFormatting color) {
+        player.connection.send(new ClientboundSetActionBarTextPacket(
+                Component.literal(text).withStyle(color)));
     }
 
     private static void registerCommands(ServerHooks hooks) {
@@ -776,6 +901,11 @@ public final class McAiMod {
                                                     editable.ttsProvider(),
                                                     editable.ttsApiKey(), editable.ttsModel(),
                                                     editable.ttsApiVoice(), editable.ttsVolume(),
+                                                    editable.freezeOnRoll(),
+                                                    editable.freezeOnThinking(),
+                                                    editable.freezeOnPlead(),
+                                                    editable.freezeTimer(),
+                                                    editable.outputMode(), editable.revealCps(),
                                                     name));
                                             cn.mcai.event.GameEventLog.setAiName(name);
                                             context.getSource().sendSuccess(() -> Component.literal(
@@ -998,7 +1128,8 @@ public final class McAiMod {
                                     context.getSource().sendSuccess(() -> Component.literal(
                                             "AI 状态：" + current.stateName()
                                                     + "，距下次事件约 " + current.secondsUntilEvent()
-                                                    + " 秒，世界冻结=" + FreezeController.isFrozen()), false);
+                                                    + " 秒，世界冻结=" + FreezeController.isFrozen()
+                                                    + freezeDetail(current)), false);
                                     return 1;
                                 }))
                         .then(Commands.literal("cards")

@@ -14,7 +14,9 @@ import java.util.List;
  */
 public final class AiStatus {
     private static volatile AiStatusPayload last =
-            new AiStatusPayload(AiPhase.IDLE, "待命", "正常", -1, "界灵");
+            new AiStatusPayload(AiPhase.IDLE, "待命", "正常", -1, 0, true, "界灵");
+    /** 上面这份状态是什么时候生成的：补发给新玩家时要把倒计时按流逝时间扣掉。 */
+    private static volatile long lastAt = System.nanoTime();
 
     private AiStatus() {
     }
@@ -24,15 +26,19 @@ public final class AiStatus {
     }
 
     public static void broadcast(MinecraftServer server, AiPhase phase, String detail,
-                                 String stateName, int secondsToEvent) {
+                                 String stateName, int secondsToEvent, int freezeRemaining,
+                                 boolean freezeTimer) {
         AiStatusPayload payload = new AiStatusPayload(
                 phase == null ? AiPhase.IDLE : phase,
                 trim(detail, AiStatusPayload.MAX_DETAIL),
                 trim(stateName, AiStatusPayload.MAX_STATE),
                 secondsToEvent,
+                freezeRemaining,
+                freezeTimer,
                 trim(cn.mcai.McAiMod.displayName(), AiStatusPayload.MAX_NAME)
         );
         last = payload;
+        lastAt = System.nanoTime();
         if (server == null) {
             return;
         }
@@ -44,15 +50,31 @@ public final class AiStatus {
         }
     }
 
-    /** 只发给单个玩家，用于打开面板时同步一次。 */
+    /**
+     * 只发给单个玩家，用于打开面板时同步一次。
+     *
+     * <p>补发的是上次广播的快照，倒计时得按“过了多久”扣一下——否则玩家在求情中途
+     * 开一次面板，屏幕上的倒计时会从满秒重新跳。</p>
+     */
     public static void sendTo(ServerPlayer player) {
-        if (player != null && McAiPlatform.get().canSend(player, AiStatusPayload.TYPE)) {
-            McAiPlatform.get().sendToPlayer(player, last);
+        if (player == null || !McAiPlatform.get().canSend(player, AiStatusPayload.TYPE)) {
+            return;
         }
+        AiStatusPayload payload = last;
+        int remaining = payload.freezeRemaining();
+        if (remaining > 0) {
+            long elapsed = (System.nanoTime() - lastAt) / 1_000_000_000L;
+            remaining = (int) Math.max(1, remaining - elapsed);
+        }
+        if (remaining != payload.freezeRemaining()) {
+            payload = new AiStatusPayload(payload.phase(), payload.detail(), payload.stateName(),
+                    payload.secondsToEvent(), remaining, payload.freezeTimer(), payload.name());
+        }
+        McAiPlatform.get().sendToPlayer(player, payload);
     }
 
     public static void reset(MinecraftServer server) {
-        broadcast(server, AiPhase.IDLE, "待命", "正常", -1);
+        broadcast(server, AiPhase.IDLE, "待命", "正常", -1, 0, true);
     }
 
     private static String trim(String value, int max) {

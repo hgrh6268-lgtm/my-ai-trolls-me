@@ -14,6 +14,8 @@ import cn.mcai.network.RevealPayload;
 import cn.mcai.network.TestRequestPayload;
 import cn.mcai.network.TestResultPayload;
 import cn.mcai.network.TriggerEventPayload;
+import cn.mcai.network.SpeechPayload;
+import cn.mcai.network.SpeechStreamPayload;
 import cn.mcai.network.TtsAudioPayload;
 import cn.mcai.network.TtsTestPayload;
 import cn.mcai.network.VoiceScanPayload;
@@ -49,8 +51,15 @@ public final class ClientBootstrap {
         registerNetwork(network);
 
         hooks.onHudRender(ClientAiStatus::renderHud);
+        // 冻结倒计时单独挂一个：世界停着的时候在物品栏上方显示还剩多久
+        hooks.onHudRender(ClientAiStatus::renderFreezeTimer);
+        hooks.onHudRender(ClientSpeech::render);
 
         hooks.onClientTick(client -> {
+            // 手持刷新圣镐时的粒子特效
+            ClientRefreshFx.tick(client);
+            // 匀速那行靠 tick 一个字一个字往外放（跟随模式由包驱动）
+            ClientChatSpeech.tick();
             while (OPEN_CONFIG.consumeClick()) {
                 if (client.player != null && ClientNet.canSend(ConfigRequestPayload.TYPE)) {
                     ClientNet.send(ConfigRequestPayload.INSTANCE);
@@ -63,6 +72,9 @@ public final class ClientBootstrap {
             ClientAiStatus.clear();
             ClientTestState.clear();
             ClientTtsPlayer.stop();
+            // 断线时屏幕上的半句话不能留着（换服/重连后会一直挂着）
+            ClientSpeech.clear();
+            ClientChatSpeech.clear();
         });
     }
 
@@ -93,6 +105,23 @@ public final class ClientBootstrap {
 
         network.onS2C(TtsAudioPayload.TYPE,
                 (payload, client) -> ClientTtsPlayer.play(payload));
+
+        network.onS2C(SpeechPayload.TYPE,
+                (payload, client) -> {
+                    // 等语音后匀速也走聊天栏；反射不可用时才退回屏幕字幕
+                    if (!ClientChatSpeech.pushPaced(payload)) {
+                        ClientSpeech.push(payload);
+                    }
+                });
+
+        network.onS2C(SpeechStreamPayload.TYPE,
+                (payload, client) -> {
+                    // 优先写进原版聊天栏（玩家要的就是“在它平时说话的地方”），
+                    // 反射被挡/版本对不上时才退回屏幕下方字幕
+                    if (!ClientChatSpeech.push(payload)) {
+                        ClientSpeech.pushStream(payload);
+                    }
+                });
 
         network.onS2C(PersonaListPayload.TYPE,
                 (payload, client) -> AiConfigScreen.acceptPersonas(payload));

@@ -74,6 +74,18 @@ public final class NeoServerHooks implements ServerHooks {
     }
 
     @Override
+    public void beforeBlockBreak(java.util.function.Predicate<BlockBreakEvent> action) {
+        NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
+            if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level
+                    && event.getPlayer() instanceof Player player
+                    && !action.test(new BlockBreakEvent(level, player,
+                    event.getPos(), event.getState()))) {
+                event.setCanceled(true);
+            }
+        });
+    }
+
+    @Override
     public void afterBlockBreak(Consumer<BlockBreakEvent> action) {
         NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
             if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level

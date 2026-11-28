@@ -7,5 +7,15 @@
   "item.mcai.forget_stick.tip1": "右键一下：极致痛苦威慑，不消耗；按住右键 5 秒：抹去界灵记忆",
   "item.mcai.forget_stick.tip2": "用掉一根才生效；轻点或中途松手不会消耗。",
   "itemGroup.mcai.items": "界灵 · 遗忘之物",
-  "item.mcai.forget_blade": "遗忘之刃"
+  "item.mcai.forget_blade": "遗忘之刃",
+  "item.mcai.refresh_stick": "刷新木棍",
+  "item.mcai.refresh_stick.tip1": "右键：立刻开始一轮裁决，不用等时钟",
+  "item.mcai.refresh_stick.tip2": "用一次就耗尽；按住右键 20 秒重新充能（松手保留进度，可接着按），次数不限",
+  "item.mcai.refresh_stick.ready": "状态：可用",
+  "item.mcai.refresh_stick.spent": "状态：已耗尽 · 长按右键充能（断点续接）",
+  "item.mcai.refresh_pickaxe": "刷新圣镐",
+  "item.mcai.refresh_pickaxe.tip1": "挖掉任意方块，原处会重新长出同一个方块（掉落照常）",
+  "item.mcai.refresh_pickaxe.tip2": "挖掘等级 6 / 速度 11 · 时运 30；挖满 5 次锁定，按住右键 20 秒恢复（断点续接）",
+  "item.mcai.refresh_pickaxe.remaining": "剩余挖掘：%s/%s",
+  "item.mcai.refresh_pickaxe.locked": "已锁定 · 长按右键 20 秒恢复（断点续接）"
 }

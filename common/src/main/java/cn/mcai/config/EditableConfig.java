@@ -34,6 +34,15 @@ public record EditableConfig(
         String ttsModel,
         String ttsApiVoice,
         int ttsVolume,
+        /** 「表现」页：摊牌 / 思考 / 求情三个阶段的冻结开关。 */
+        boolean freezeOnRoll,
+        boolean freezeOnThinking,
+        boolean freezeOnPlead,
+        /** 「表现」页：冻结时在屏幕上显示倒计时。 */
+        boolean freezeTimer,
+        /** 台词显示方式（OFF / VOICE_SYNC）与匀速字速（字/秒）。 */
+        String outputMode,
+        int revealCps,
         String name
 ) {
 }

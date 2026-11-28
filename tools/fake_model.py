@@ -10,11 +10,13 @@
   脚本 hostile：                    故意用恶意牌攻击持棍者，验证服务端硬拦截
   脚本 cycle：                       连测三局：执行 / 放弃 / 最后一轮还想拖（应按放弃处理）
   脚本 declare-truncate-once：      第一次裁决被截断 -> （模组应自动重试）-> 宣战 -> 执行
+  脚本 zero-plead-nochoice：       0 轮时先回一个没有 choiceId 的 PLEAD（应被追问一次）
 
 非决策请求（闲聊、即时回应）一律回一句短话。
 每次请求的提示词阶段会追加写到 /tmp/fake_model_requests.log，方便核对。
 """
 import json
+import os
 import re
 import sys
 import time
@@ -61,6 +63,14 @@ def build_decision(prompt):
         return {"mode": "PLEAD", "choiceId": cid, "targetAliases": [alpha],
                 "announcement": ("我翻开了 " + first + "，果然有蹊跷。" if want else "先让我翻翻旧账。"),
                 "reason": "看看旧事", "openDossiers": ([] if want else [first])}
+    if SCRIPT == "zero-plead-nochoice":
+        # 求情轮数 0 时故意交一个“没有 choiceId 的 PLEAD”：服务端应该追问一次，
+        # 第二次再给正常决定。以前这种情况整轮会被取消。
+        if n == 1:
+            return {"mode": "PLEAD", "announcement": "先看看，等会儿再说。"}
+        return {"mode": "EXECUTE", "choiceId": cid, "targetAliases": [alpha],
+                "announcement": "想好了，就这张。", "reason": "没什么好犹豫的。"}
+
     if SCRIPT == "hostile":
         # 故意挑一张“恶意”牌打持棍者/房主，验证服务端硬拦截
         bad = re.search(r"choiceId=(\S+) \| [^|\n]+\| [^|\n]+\| 倾向=恶意", prompt)
@@ -120,6 +130,61 @@ def build_decision(prompt):
             "announcement": "不说了，Beta，接招。", "reason": "Beta 的理由站不住脚。"}
 
 
+
+SSE_DELAY = float(os.environ.get("FAKE_STREAM_DELAY", "0.05"))
+SSE_SLICE = int(os.environ.get("FAKE_STREAM_SLICE", "8"))
+
+
+def sse_head(handler):
+    handler.send_response(200)
+    handler.send_header("Content-Type", "text/event-stream; charset=utf-8")
+    handler.send_header("Cache-Control", "no-cache")
+    # 别加 Connection: keep-alive：HTTP/1.0 + keep-alive + 没有长度，
+    # Java 的 HttpClient 会一直等“结束标记”，读起来像卡死。
+    handler.end_headers()
+
+
+def sse_send(handler, obj):
+    handler.wfile.write(("data: " + json.dumps(obj, ensure_ascii=False) + "\n\n").encode("utf-8"))
+    handler.wfile.flush()
+
+
+def sse_done(handler, finish="stop"):
+    sse_send(handler, {"choices": [{"index": 0, "delta": {}, "finish_reason": finish}]})
+    handler.wfile.write(b"data: [DONE]\n\n")
+    handler.wfile.flush()
+
+
+def stream_text(handler, text, finish="stop"):
+    """按小片流式吐正文，模拟模型一个字一个字写。"""
+    sse_head(handler)
+    for i in range(0, len(text), 2):
+        sse_send(handler, {"choices": [{"index": 0,
+                                        "delta": {"content": text[i:i + 2]},
+                                        "finish_reason": None}]})
+        time.sleep(SSE_DELAY)
+    sse_done(handler, finish)
+
+
+def stream_tool(handler, args_text, finish="stop", cut_at=None):
+    """按小片流式吐工具参数：这就是“台词边生成边显示”的来源。"""
+    sse_head(handler)
+    body = args_text if cut_at is None else args_text[:cut_at]
+    first = True
+    for i in range(0, len(body), SSE_SLICE):
+        piece = {"arguments": body[i:i + SSE_SLICE]}
+        call = {"index": 0, "function": piece}
+        if first:
+            call["id"] = "call_stream"
+            call["type"] = "function"
+            piece["name"] = "submit_decision"
+            first = False
+        sse_send(handler, {"choices": [{"index": 0, "delta": {"tool_calls": [call]},
+                                        "finish_reason": None}]})
+        time.sleep(SSE_DELAY)
+    sse_done(handler, finish)
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
@@ -135,15 +200,24 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         raw = self.rfile.read(int(self.headers.get("Content-Length", "0")))
         req = json.loads(raw.decode("utf-8"))
+        if os.environ.get("FAKE_IGNORE_STREAM"):
+            # 模拟“不支持流式的网关”：无视 stream:true，照旧回整段 JSON，
+            # 用来验证客户端会自动退回非流式，而不是整句消失。
+            req["stream"] = False
         has_tool = any(t.get("function", {}).get("name") == "submit_decision"
                        for t in req.get("tools", []))
-        time.sleep(0.4 if has_tool else 0.1)
+        # 想看清“思考中”这一段（比如验证分阶段冻结）就设 FAKE_THINK_DELAY=6
+        think_delay = float(os.environ.get("FAKE_THINK_DELAY", "0.4"))
+        time.sleep(think_delay if has_tool else 0.1)
         if has_tool:
             user = req["messages"][-1]["content"]
             if isinstance(user, list):
                 user = " ".join(part.get("text", "") for part in user)
             args = build_decision(user)
             if args == "TRUNCATE":
+                if req.get("stream"):
+                    stream_text(self, "让我想想。" * 300, finish="length")
+                    return
                 body = json.dumps({"choices": [{"message": {"role": "assistant", "content": "让我想想。" * 300},
                                                 "finish_reason": "length"}],
                                    "usage": {"completion_tokens": 1000}}).encode("utf-8")
@@ -163,7 +237,15 @@ class Handler(BaseHTTPRequestHandler):
                                              "arguments": json.dumps(args, ensure_ascii=False)}}],
             }
         else:
-            message = {"role": "assistant", "content": "哼，我都看着呢。"}
+            message = {"role": "assistant",
+                       "content": os.environ.get("FAKE_CHAT_REPLY", "哼，我都看着呢。")}
+        if req.get("stream"):
+            calls = message.get("tool_calls") or []
+            if calls:
+                stream_tool(self, calls[0]["function"]["arguments"])
+            else:
+                stream_text(self, message.get("content") or "")
+            return
         body = json.dumps({"choices": [{"message": message, "finish_reason": "stop"}],
                            "usage": {"prompt_tokens": 1, "completion_tokens": 1,
                                      "total_tokens": 2}}).encode("utf-8")
@@ -175,5 +257,11 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if PORT == 8080:
+        # 8080 是玩家游戏配置里的默认模型端口：占着它，游戏会以为真模型在答话，
+        # 实际收到的是这里写死的 BotAlpha/BotBeta 台词（0.11.4 自测时踩过这个坑）。
+        print("!! 警告：8080 是游戏配置的默认模型端口，别用它跑假模型。")
+        print("!! 这个服务只会回写死的示例台词，占着 8080 会让游戏连不到真模型。")
+        print("!! 自测请换端口：python tools/fake_model.py 18080 <脚本>")
     print("fake model on %d script=%s" % (PORT, SCRIPT), flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

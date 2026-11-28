@@ -38,6 +38,9 @@ banned-players.json
 usercache.json
 eula.txt
 
+# ---- 机器人依赖（npm install 生成）----
+node_modules/
+
 # ---- 编译产物 ----
 *.class
 *.jar

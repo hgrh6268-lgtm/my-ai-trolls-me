@@ -38,21 +38,43 @@ public final class AiJson {
 
     public static String chatRequest(String model, String system, List<AiMessage> messages, int maxTokens,
                                      ThinkingLevel thinkingLevel) {
-        return GSON.toJson(chatRequestJson(model, system, messages, maxTokens, thinkingLevel));
+        return chatRequest(model, system, messages, maxTokens, thinkingLevel, false);
+    }
+
+    public static String chatRequest(String model, String system, List<AiMessage> messages, int maxTokens,
+                                     ThinkingLevel thinkingLevel, boolean stream) {
+        return GSON.toJson(chatRequestJson(model, system, messages, maxTokens, thinkingLevel, stream));
     }
 
     public static JsonObject chatRequestJson(String model, String system,
                                              List<AiMessage> messages, int maxTokens) {
-        return chatRequestJson(model, system, messages, maxTokens, ThinkingLevel.MEDIUM);
+        return chatRequestJson(model, system, messages, maxTokens, ThinkingLevel.MEDIUM, false);
+    }
+
+    public static JsonObject chatRequestJson(String model, String system,
+                                             List<AiMessage> messages, int maxTokens,
+                                             boolean stream) {
+        return chatRequestJson(model, system, messages, maxTokens, ThinkingLevel.MEDIUM, stream);
     }
 
     public static JsonObject chatRequestJson(String model, String system,
                                              List<AiMessage> messages, int maxTokens,
                                              ThinkingLevel thinkingLevel) {
+        return chatRequestJson(model, system, messages, maxTokens, thinkingLevel, false);
+    }
+
+    /**
+     * 普通聊天请求体。
+     *
+     * @param stream true 时要求 SSE 流式返回（{@code data: {...}} 一行一片）
+     */
+    public static JsonObject chatRequestJson(String model, String system,
+                                             List<AiMessage> messages, int maxTokens,
+                                             ThinkingLevel thinkingLevel, boolean stream) {
         ThinkingLevel level = thinkingLevel == null ? ThinkingLevel.MEDIUM : thinkingLevel;
         JsonObject body = new JsonObject();
         body.addProperty("model", requireText(model, "model"));
-        body.addProperty("stream", false);
+        body.addProperty("stream", stream);
         body.addProperty("temperature", 0.8);
         body.addProperty("max_tokens", level.tokenBudget(maxTokens));
         applyThinking(body, level);
@@ -114,6 +136,15 @@ public final class AiJson {
                 maxTokens, thinkingLevel, tokenCap, dossierIds));
     }
 
+    /** 同上，可选流式（流式时参数碎片要自己拼）。 */
+    public static String decisionRequest(String model, String system, String user,
+                                         List<String> candidateIds, List<PlayerRef> playerRefs,
+                                         int maxTokens, ThinkingLevel thinkingLevel, int tokenCap,
+                                         List<String> dossierIds, boolean stream) {
+        return GSON.toJson(decisionRequestJson(model, system, user, candidateIds, playerRefs,
+                maxTokens, thinkingLevel, tokenCap, dossierIds, stream));
+    }
+
     public static JsonObject decisionRequestJson(String model, String system, String user,
                                                  List<String> candidateIds, List<PlayerRef> playerRefs,
                                                  int maxTokens) {
@@ -139,10 +170,23 @@ public final class AiJson {
                                                  List<String> candidateIds, List<PlayerRef> playerRefs,
                                                  int maxTokens, ThinkingLevel thinkingLevel, int tokenCap,
                                                  List<String> dossierIds) {
+        return decisionRequestJson(model, system, user, candidateIds, playerRefs, maxTokens,
+                thinkingLevel, tokenCap, dossierIds, false);
+    }
+
+    /**
+     * 决策请求体。
+     *
+     * @param stream true 时参数会以碎片形式流式返回，台词可以边生成边显示
+     */
+    public static JsonObject decisionRequestJson(String model, String system, String user,
+                                                 List<String> candidateIds, List<PlayerRef> playerRefs,
+                                                 int maxTokens, ThinkingLevel thinkingLevel, int tokenCap,
+                                                 List<String> dossierIds, boolean stream) {
         ThinkingLevel level = thinkingLevel == null ? ThinkingLevel.MEDIUM : thinkingLevel;
         JsonObject body = new JsonObject();
         body.addProperty("model", requireText(model, "model"));
-        body.addProperty("stream", false);
+        body.addProperty("stream", stream);
         body.addProperty("temperature", 0.6);
         body.addProperty("max_tokens", level.tokenBudget(maxTokens, tokenCap));
         applyThinking(body, level);
@@ -203,6 +247,17 @@ public final class AiJson {
 
         JsonObject properties = new JsonObject();
 
+        // announcement 放在最前面：本地模型按 schema 顺序逐字生成 JSON，
+        // 台词在最后一项时，屏幕上要等整个裁决写完才蹦字，“跟随模型流式”就白做了。
+        JsonObject announcement = new JsonObject();
+        announcement.addProperty("type", "string");
+        announcement.addProperty("maxLength", AiDecision.MAX_ANNOUNCEMENT_LENGTH);
+        announcement.addProperty("description",
+                "你说出口的话，两三句以内，用真实玩家名，不要写 P 编号。开局是当众放话："
+                        + "说不说目标、说不说牌、要不要他们讨好你，都由你决定；"
+                        + "开口时间结束后写你对他们的回应，或宣布动手、放弃");
+        properties.add("announcement", announcement);
+
         JsonObject mode = new JsonObject();
         mode.addProperty("type", "string");
         JsonArray modeEnum = new JsonArray();
@@ -243,15 +298,6 @@ public final class AiJson {
         targets.addProperty("description", "目标玩家的 P 编号；只有候选标明可作用全体时才填 ALL，"
                 + "单人牌请只填一个 P 编号");
         properties.add("targetAliases", targets);
-
-        JsonObject announcement = new JsonObject();
-        announcement.addProperty("type", "string");
-        announcement.addProperty("maxLength", AiDecision.MAX_ANNOUNCEMENT_LENGTH);
-        announcement.addProperty("description",
-                "你说出口的话，两三句以内，用真实玩家名，不要写 P 编号。开局是当众放话："
-                        + "说不说目标、说不说牌、要不要他们讨好你，都由你决定；"
-                        + "开口时间结束后写你对他们的回应，或宣布动手、放弃");
-        properties.add("announcement", announcement);
 
         JsonObject reason = new JsonObject();
         reason.addProperty("type", "string");
@@ -383,8 +429,58 @@ public final class AiJson {
         return parsed.validated(candidateIds);
     }
 
-    /** 读取 choices[0].finish_reason，缺失时返回 unknown。 */
-    public static String finishReason(JsonObject response) {
+    /** 流式普通补全的最终文本。 */
+    public static String chatTextFromStream(String content, String finishReason) {
+        if (!hasText(content)) {
+            String text = "AI 未返回文本内容（流式，finish_reason="
+                    + (finishReason == null ? "unknown" : finishReason) + "）";
+            throw "length".equals(finishReason)
+                    ? AiException.truncated(text, null) : new AiException(text);
+        }
+        return content.strip();
+    }
+
+    /**
+     * 流式决策：工具参数被 {@link SseDecoder} 拼回来后，走和整段响应一样的容错解析。
+     *
+     * <p>解析不出来且是 {@code finish_reason=length} 时标成“截断”，让上层照旧重试一次。</p>
+     */
+    public static AiDecision decisionFromStream(String toolArgs, String content,
+                                                String finishReason, List<String> candidateIds) {
+        String finish = finishReason == null ? "unknown" : finishReason;
+        boolean cutOff = "length".equals(finish);
+        if (hasText(toolArgs)) {
+            try {
+                return AiDecision.parse(extractFirstJsonObject(toolArgs)).validated(candidateIds);
+            } catch (AiException e) {
+                if (hasText(content)) {
+                    try {
+                        return AiDecision.parse(extractFirstJsonObject(content))
+                                .validated(candidateIds);
+                    } catch (AiException ignored) {
+                        // 正文也不行，按参数不完整处理
+                    }
+                }
+                String text = "流式裁决参数不完整（finish_reason=" + finish + "，参数 "
+                        + toolArgs.length() + " 字" + (cutOff ? "；模型输出被截断" : "") + "）";
+                throw cutOff ? AiException.truncated(text, e) : new AiException(text, e);
+            }
+        }
+        if (!hasText(content)) {
+            String text = "AI 未返回决策：流里既没有工具参数也没有正文（finish_reason="
+                    + finish + "）";
+            throw cutOff ? AiException.truncated(text, null) : new AiException(text);
+        }
+        try {
+            return AiDecision.parse(extractFirstJsonObject(content)).validated(candidateIds);
+        } catch (AiException e) {
+            String text = "流式正文里没有可用的决策 JSON（finish_reason=" + finish
+                    + "，正文 " + content.length() + " 字" + (cutOff ? "；模型输出被截断" : "") + "）";
+            throw cutOff ? AiException.truncated(text, e) : new AiException(text, e);
+        }
+    }
+
+    /** 读取 choices[0].finish_reason，缺失时返回 unknown。 */    public static String finishReason(JsonObject response) {
         JsonElement choices = response.get("choices");
         if (choices == null || !choices.isJsonArray() || choices.getAsJsonArray().isEmpty()) {
             return "unknown";

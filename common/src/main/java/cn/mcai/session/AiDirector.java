@@ -6,6 +6,8 @@ import cn.mcai.action.ActionLibrary;
 import cn.mcai.action.GameActionExecutor;
 import cn.mcai.ai.AiClient;
 import cn.mcai.ai.AiDecision;
+import cn.mcai.ai.DecisionPrompts;
+import cn.mcai.ai.SpeechTiming;
 import cn.mcai.ai.AiException;
 import cn.mcai.ai.AiMessage;
 import cn.mcai.ai.ChatSanitizer;
@@ -20,6 +22,8 @@ import cn.mcai.event.EventKind;
 import cn.mcai.event.GameEventLog;
 import cn.mcai.network.AiPhase;
 import cn.mcai.network.RevealTiming;
+import cn.mcai.network.SpeechPayload;
+import cn.mcai.network.SpeechStreamPayload;
 import cn.mcai.network.TtsAudioPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -107,6 +111,12 @@ public final class AiDirector {
     private volatile TtsClient ttsClient;
     private volatile TtsSettings ttsSettings;
     private long lastVoiceErrorAt;
+    /** 逐字台词的序号：客户端靠它排队，同一时间只铺一句。 */
+    private long speechId;
+    /** 正在跟着模型流式说出来的那一句（只有 STREAM 模式才有）。 */
+    private LiveSpeech live;
+    /** 流式快照的最短发送间隔：太密刷网络，太疏看不出“正在写”。 */
+    private static final long LIVE_PUSH_MS = 70L;
 
     private State state = State.IDLE;
     private List<ActionDefinition> candidates = List.of();
@@ -172,17 +182,47 @@ public final class AiDirector {
     }
 
     public String stateName() {
-        return switch (state) {
+        if (state == State.IDLE) {
+            return "正常";
+        }
+        String phase = switch (state) {
+            case INITIAL_THINKING -> "AI初始抉择";
+            case PLEADING -> "求情第" + round + "轮";
+            case ROUND_THINKING -> "AI重新裁决";
             case IDLE -> "正常";
-            case INITIAL_THINKING -> "冻结·AI初始抉择";
-            case PLEADING -> "冻结·求情第" + round + "轮";
-            case ROUND_THINKING -> "冻结·AI重新裁决";
         };
+        // 只有真的冻着才写“冻结”：三个阶段开关可以各开各关，
+        // 玩家在 HUD 上要能一眼看出这会儿世界到底停没停。
+        return (FreezeController.isFrozen() ? "冻结·" : "运转中·") + phase;
     }
 
     /** 让所有客户端同步当前 AI 阶段（读取中 / 思考中 / 写作中）。 */
     public void publishStatus(AiPhase phase, String detail) {
-        AiStatus.broadcast(server, phase, detail, stateName(), secondsUntilEvent());
+        AiStatus.broadcast(server, phase, detail, stateName(), secondsUntilEvent(),
+                freezeRemainingSeconds(), config.flow().freezeTimer());
+    }
+
+    /**
+     * 当前这段冻结还剩多少秒，供屏幕上的倒计时用。
+     *
+     * <p>求情阶段有明确截止时间，能给出准确倒计时；AI 思考阶段取决于模型多快回，
+     * 没有时限可倒（给个假的反而误导），返回 -1 让客户端改显示“已经停了多久”。
+     * 没在冻结时返回 0。</p>
+     */
+    /** 给命令/调试用：这段冻结还剩几秒（-1 = 说不准，0 = 没冻结）。 */
+    public int freezeSecondsLeft() {
+        return freezeRemainingSeconds();
+    }
+
+    private int freezeRemainingSeconds() {
+        if (!FreezeController.isFrozen()) {
+            return 0;
+        }
+        if (state == State.PLEADING) {
+            long remaining = roundDeadline - System.nanoTime();
+            return Math.max(1, (int) Math.ceil(remaining / 1_000_000_000.0));
+        }
+        return -1;
     }
 
     private void beginRequest(AiPhase phase, String detail) {
@@ -227,7 +267,6 @@ public final class AiDirector {
     }
 
     public void tick() {
-        GameActionExecutor.tick(server);
         if (shuttingDown) {
             return;
         }
@@ -311,6 +350,21 @@ public final class AiDirector {
         refreshClient(false);
     }
 
+    /**
+     * 按当前阶段的开关停/放世界。
+     *
+     * <p>冻结实现（停 tick、取消玩家 tick、拦交互包、位置快照）整套沿用
+     * {@link FreezeController}，这里只决定“这一段要不要停”。已经停着时不重复拍快照；
+     * 解冻后再冻会重新拍一次，所以“思考解冻 → 求情再冻”不会把人拽回思考前的位置。</p>
+     */
+    private void applyFreeze(boolean shouldFreeze) {
+        if (shouldFreeze) {
+            FreezeController.freeze(server);
+        } else if (FreezeController.isFrozen()) {
+            FreezeController.unfreeze(server);
+        }
+    }
+
     private void startEvent() {
         refreshClient(false);
         candidates = library.drawCards(config.drawCount());
@@ -333,13 +387,21 @@ public final class AiDirector {
             return;
         }
 
-        FreezeController.freeze(server);
+        applyFreeze(config.flow().freezeOnRoll());
         state = State.INITIAL_THINKING;
         sessionHardDeadline = System.nanoTime() + seconds(HARD_LIMIT_SECONDS);
         RevealBroadcaster.roll(server, candidates);
-        broadcast(tag() + "时间到。世界冻结，" + candidates.size() + " 张命运牌已经摊开。");
-        broadcast(tag() + "它会先说点什么，然后再给你们开口的机会：" + config.pleaSeconds()
-                + " 秒，时间一到它才决定动不动手。输入 /mcai cards 可以再看一次牌面。");
+        broadcast(tag() + "时间到。"
+                + (config.flow().freezeOnRoll() ? "世界冻结，" : "世界照常运转，")
+                + candidates.size() + " 张命运牌已经摊开。");
+        if (config.maxPleadRounds() > 0) {
+            broadcast(tag() + "它会先说点什么，然后再给你们开口的机会：" + config.pleaSeconds()
+                    + " 秒，时间一到它才决定动不动手。输入 /mcai cards 可以再看一次牌面。");
+        } else {
+            // 0 轮：没有开口环节，别说“给你们开口的机会”这种自相矛盾的话
+            broadcast(tag() + "求情轮数为 0，没有开口环节：它看完牌就直接给结果。"
+                    + "输入 /mcai cards 可以再看一次牌面。");
+        }
         scheduleInitialDecision();
     }
 
@@ -363,6 +425,8 @@ public final class AiDirector {
         if (state != State.INITIAL_THINKING && state != State.PLEADING) {
             return;
         }
+        // 思考这一段按设置决定世界停不停：以前整轮一冻到底，玩家只能干等十几秒
+        applyFreeze(config.flow().freezeOnThinking());
         refreshClient(false);
         State previous = state;
         state = initial ? State.INITIAL_THINKING : State.ROUND_THINKING;
@@ -378,7 +442,12 @@ public final class AiDirector {
         beginRequest(AiPhase.THINKING, "模型正在推演裁决（思考等级 "
                 + config.thinkingLevel().label() + "）");
         broadcast(tag() + "思考中…（思考等级：" + config.thinkingLevel().label() + "）");
-        client.decide(system, user, ids, playerRefs, config.maxDecisionTokens(), dossierIds)
+        LiveSpeech line = beginLive();
+        CompletableFuture<AiDecision> pending = line != null
+                ? client.decideStream(system, user, ids, playerRefs, config.maxDecisionTokens(),
+                        dossierIds, text -> server.execute(() -> onLiveText(line, text)))
+                : client.decide(system, user, ids, playerRefs, config.maxDecisionTokens(), dossierIds);
+        pending
                 // 截断会自动重试，翻卷宗还会再问一次，所以整体上限按三次请求算
                 .orTimeout(3L * (config.requestTimeoutSeconds() + 5L), TimeUnit.SECONDS)
                 .thenCompose(decision -> {
@@ -390,6 +459,8 @@ public final class AiDirector {
                         return CompletableFuture.completedFuture(decision);
                     }
                     publishStatus(AiPhase.THINKING, "正在翻阅卷宗");
+                    // 翻卷宗要再问一次，第二次的话和屏幕上那句对不上：先清屏再说
+                    discardLive();
                     String followUp = user + "\n\n" + opened
                             + "\n\n（已按你的要求翻开上面的卷宗。现在请重新提交最终决定，"
                             + "openDossiers 填空数组。）";
@@ -399,10 +470,12 @@ public final class AiDirector {
                 .whenComplete((decision, error) -> server.execute(() -> {
                     releaseRequest();
                     if (shuttingDown || thisSession != sessionId || thisRequest != requestId) {
+                        discardLive();
                         return;
                     }
                     if (error != null) {
                         LOGGER.warn("Decision request failed: {}", brief(error));
+                        discardLive();
                         finish("没有及时回应，安全解除冻结", true);
                         return;
                     }
@@ -412,6 +485,7 @@ public final class AiDirector {
                         handleDecision(checked, initial);
                     } catch (RuntimeException exception) {
                         LOGGER.warn("Invalid decision rejected: {}", brief(exception));
+                        discardLive();
                         finish("返回了无效裁决，安全解除冻结", true);
                     }
                 }));
@@ -454,8 +528,17 @@ public final class AiDirector {
             }
             case ABANDON -> abandon(decision);
             case WAIT, PLEAD -> {
-                if (initial) {
-                    finish("尚未决定，但求情轮数为零，本轮取消", true);
+                if (initial && config.maxPleadRounds() == 0) {
+                    // 0 轮：提示词已经要求它直接给最终决定，模型还是交了 PLEAD/WAIT。
+                    // 以前这里是 finish("求情轮数为零，本轮取消")——整轮白抽。
+                    // 现在不再取消：有预选牌就按预选动手（台词照说），没有就追问一次。
+                    if (hasValidTentativeChoice()) {
+                        executeChosen(decision);
+                    } else {
+                        askZeroRoundFinal(decision);
+                    }
+                } else if (initial) {
+                    finish("尚未决定，本轮取消", true);
                 } else if (round < config.maxPleadRounds()) {
                     beginPleadRound(round + 1);
                 } else {
@@ -464,6 +547,67 @@ public final class AiDirector {
                 }
             }
         }
+    }
+
+    /** 预选牌还在候选表里（模型可能给了一个不存在的 id）。 */
+    private boolean hasValidTentativeChoice() {
+        return tentativeChoiceId != null
+                && candidates.stream().anyMatch(c -> c.id().equals(tentativeChoiceId));
+    }
+
+    /**
+     * 求情轮数为 0 时的兜底追问：模型没给最终决定，就明确再问一次，只许 EXECUTE 或 ABANDON。
+     *
+     * <p>只问一次，还不行就按放弃收尾——绝不再把整轮取消（以前那个“本轮取消”
+     * 会让玩家以为 AI 主动放弃了，其实是系统把这一轮扔了）。</p>
+     */
+    private void askZeroRoundFinal(AiDecision previousDecision) {
+        long thisSession = sessionId;
+        long thisRequest = ++requestId;
+        List<String> ids = candidates.stream().map(ActionDefinition::id).toList();
+        String system = buildSystemPrompt();
+        String user = "牌已经摊开，这一轮没有开口/求情环节，你的决定就是最终结果。\n"
+                + "你上一条没有给出最终决定，现在只做一件事：定下来。\n"
+                + "- 动手：mode=EXECUTE，choiceId 必须来自下面的候选，targetAliases 填要动的对象；\n"
+                + "- 收手：mode=ABANDON，reason 写清为什么不动。\n"
+                + "不要再返回 PLEAD 或 WAIT，没有人会再给你一轮。\n\n候选：\n" + candidateList();
+        beginRequest(AiPhase.THINKING, "正在补一个最终决定");
+        LiveSpeech line = beginLive();
+        CompletableFuture<AiDecision> pending = line != null
+                ? client.decideStream(system, user, ids, playerRefs, config.maxDecisionTokens(),
+                        dossiers.currentIds(), text -> server.execute(() -> onLiveText(line, text)))
+                : client.decide(system, user, ids, playerRefs, config.maxDecisionTokens(),
+                        dossiers.currentIds());
+        pending
+                .orTimeout(config.requestTimeoutSeconds() + 5L, TimeUnit.SECONDS)
+                .whenComplete((decision, error) -> server.execute(() -> {
+                    releaseRequest();
+                    if (shuttingDown || thisSession != sessionId || thisRequest != requestId) {
+                        discardLive();
+                        return;
+                    }
+                    if (error != null) {
+                        discardLive();
+                        abandon(new AiDecision(AiDecision.Mode.ABANDON, null, List.of(), null,
+                                "没等到回应，这轮就算了。"));
+                        return;
+                    }
+                    AiDecision checked;
+                    try {
+                        checked = decision.validated(ids);
+                    } catch (RuntimeException exception) {
+                        discardLive();
+                        abandon(new AiDecision(AiDecision.Mode.ABANDON, null, List.of(), null,
+                                "没给出能用的决定，这轮就算了。"));
+                        return;
+                    }
+                    switch (checked.mode()) {
+                        case EXECUTE -> executeChosen(checked);
+                        case ABANDON -> abandon(checked);
+                        default -> abandon(new AiDecision(AiDecision.Mode.ABANDON, null, List.of(),
+                                checked.announcement(), "还是不肯定，那这轮就不动了。"));
+                    }
+                }));
     }
 
     /** 玩家能看到的台词：去掉工具调用残留、英文候选编号，并把漏出来的 P 编号换回真名。 */
@@ -598,6 +742,7 @@ public final class AiDirector {
     private void beginPleadRound(int newRound) {
         round = newRound;
         state = State.PLEADING;
+        applyFreeze(config.flow().freezeOnPlead());
         pleadReplies = 0;
         nextPleadReplyAt = 0L;
         roundDeadline = System.nanoTime() + seconds(config.pleaSeconds());
@@ -606,6 +751,7 @@ public final class AiDirector {
                 ? "求情第 " + round + "/" + config.maxPleadRounds() + " 轮" : "开口时间";
         broadcast(tag() + "" + which + "，倒计时 " + config.pleaSeconds()
                 + " 秒。直接聊天就行，它听得见。");
+        publishStatus(AiPhase.IDLE, "开口时间里，直接聊天就行");
     }
 
     private void executeChosen(AiDecision decision) {
@@ -707,7 +853,12 @@ public final class AiDirector {
                 + "现在用一到两句中文，第一人称，喊出你当场疼到大叫或求饶的原话。"
                 + "只说台词，不要叙述、不要解释、不要括号动作、不要 JSON。";
         beginRequest(AiPhase.THINKING, "极致痛苦中");
-        client.complete(system, List.of(AiMessage.user(user)))
+        LiveSpeech painLive = beginLive(true);
+        CompletableFuture<String> painReply = painLive != null
+                ? client.completeStream(system, List.of(AiMessage.user(user)),
+                        text -> server.execute(() -> onLiveText(painLive, text)))
+                : client.complete(system, List.of(AiMessage.user(user)));
+        painReply
                 // 截断时会自动重试一次，所以整体上限按两次请求算
                 .orTimeout(2L * (config.requestTimeoutSeconds() + 5L), TimeUnit.SECONDS)
                 .whenComplete((reply, error) -> {
@@ -721,6 +872,7 @@ public final class AiDirector {
                         // 期间若已长按抹除，旧记忆里的惨叫就不该再冒出来
                         if (memoryEpoch != painEpoch) {
                             endRequest("待命");
+                            discardLive();
                             return;
                         }
                         sendAiReply(reply == null || reply.isBlank() ? fallback : reply);
@@ -774,6 +926,8 @@ public final class AiDirector {
 
     private void finish(String reason, boolean notify) {
         boolean wasFrozen = state != State.IDLE;
+        // 还没铺完的流式台词立刻作废：这一轮的旧话不该在“游戏继续”之后继续冒出来
+        discardLive();
         state = State.IDLE;
         sessionId++;
         requestId++;
@@ -921,7 +1075,12 @@ public final class AiDirector {
                          java.util.function.Consumer<String> onLine) {
         final long epoch = memoryEpoch;
         beginRequest(AiPhase.THINKING, detail);
-        client.complete(system, turns)
+        LiveSpeech liveLine = beginLive(true);
+        CompletableFuture<String> pending = liveLine != null
+                ? client.completeStream(system, turns,
+                        text -> server.execute(() -> onLiveText(liveLine, text)))
+                : client.complete(system, turns);
+        pending
                 // 截断时会自动重试一次，翻卷宗还会再问一次，所以整体上限按三次请求算
                 .orTimeout(3L * (config.requestTimeoutSeconds() + 5L), TimeUnit.SECONDS)
                 .thenCompose(reply -> expandDossier(system, turns, reply))
@@ -930,10 +1089,12 @@ public final class AiDirector {
                     server.execute(() -> {
                         if (error != null || shuttingDown) {
                             endRequest("待命");
+                            discardLive();
                             return;
                         }
                         if (epoch != memoryEpoch) {
                             endRequest("待命");
+                            discardLive();
                             return;
                         }
                         if (line != null && !line.isBlank() && !ChatSanitizer.isSilent(line)) {
@@ -941,6 +1102,10 @@ public final class AiDirector {
                             // 只回 SILENT（没真开口）时不消耗素材
                             memory.markSpoken(shownEvents);
                             onLine.accept(line);
+                        } else {
+                            // SILENT / 空回复：屏幕上跟着流出来的那几个字也得撤掉
+                            LOGGER.info("这句没说出口（模型回了 SILENT 或空），屏幕已清空");
+                            discardLive();
                         }
                         endRequest("待命");
                     });
@@ -962,6 +1127,8 @@ public final class AiDirector {
         }
         String followUp = "〔已翻开这份卷宗：\n" + opened
                 + "\n现在只说一到两句角色台词，不要再提翻卷宗。〕";
+        // 要重新问一次，屏幕上的半句作废
+        discardLive();
         return client.complete(system, appendUser(turns, followUp));
     }
 
@@ -1036,6 +1203,170 @@ public final class AiDirector {
     }
 
     /**
+     * 开一句“跟着模型流”的台词。
+     *
+     * <p>没开 STREAM 模式就返回 null，调用方照旧等整段回来。</p>
+     */
+    private LiveSpeech beginLive() {
+        return beginLive(false);
+    }
+
+    private LiveSpeech beginLive(boolean chat) {
+        if (!config.flow().streaming()) {
+            return null;
+        }
+        LiveSpeech line = new LiveSpeech(++speechId, chat);
+        this.live = line;
+        return line;
+    }
+
+    /**
+     * 模型又吐了一点：把“到此刻为止的整句”推给客户端。
+     *
+     * <p>回调在 HTTP 线程上，必须跳回服务端线程再发包。发送按 {@link #LIVE_PUSH_MS} 节流，
+     * 但“第一个字”和“清屏”不节流——那两下晚一点观感就废了。</p>
+     */
+    private void onLiveText(LiveSpeech line, String rawText) {
+        if (line == null || line.closed || line != live) {
+            return;
+        }
+        String raw = rawText == null ? "" : rawText;
+        line.raw = raw;
+        String shown = livePreview(raw, line.chat);
+        line.shown = shown;
+        long now = System.nanoTime();
+        boolean first = !shown.isBlank() && line.pushedAt == 0L;
+        if (!first && now - line.pushedAt < LIVE_PUSH_MS * 1_000_000L) {
+            return;
+        }
+        line.pushedAt = now;
+        line.pushes++;
+        broadcastSpeechStream(line.id, shown, false);
+    }
+
+    /** 清洗流式中间态：去掉候选 id、把 P 编号换回真名、去掉模型自己加的名字前缀。 */
+    private String livePreview(String raw, boolean chat) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        String text = spokenLine(raw);
+        if (chat) {
+            // 闲聊最后会被 sendAiReply 收口成两句：预览就按同一口径收，
+            // 否则屏幕上一整段、聊天栏两句，收尾时字会“缩”一下。
+            text = tighten(text);
+        }
+        text = NAME_PREFIX.matcher(text).replaceFirst("").strip();
+        if (mayBeSilent(text)) {
+            // 可能只是在写 SILENT 这个哨兵：宁可先不显示，也别闪一下再删
+            return "";
+        }
+        return safeText(text, MAX_AI_TEXT);
+    }
+
+    /**
+     * 屏幕上那句和最终这句是不是同一句。
+     *
+     * <p>不能要求完全相等：推送有节流，屏幕上可能是最后一次推送的上一帧；
+     * 但首段一致就说明是同一句，别为了一个标点把整句重铺一遍。</p>
+     */
+    private static boolean sameLine(String shown, String body) {
+        String a = shown == null ? "" : shown.strip();
+        String b = body == null ? "" : body.strip();
+        if (a.isEmpty() || b.isEmpty()) {
+            return false;
+        }
+        if (a.equals(b)) {
+            return true;
+        }
+        int overlap = Math.min(12, Math.min(a.length(), b.length()));
+        return overlap >= 6 && a.regionMatches(0, b, 0, overlap);
+    }
+
+    /** 这段还可能是 SILENT 的前缀（含就是 SILENT 本身）。 */
+    private static boolean mayBeSilent(String text) {
+        String upper = text.strip().toUpperCase(java.util.Locale.ROOT);
+        return !upper.isEmpty() && "SILENT".startsWith(upper);
+    }
+
+    /**
+     * 结束一句流式台词。
+     *
+     * @param finalText 屏幕上最后该是什么；空串＝这句作废，清屏
+     */
+    private void closeLive(LiveSpeech line, String finalText) {
+        if (line == null || line.closed) {
+            return;
+        }
+        line.closed = true;
+        if (line == live) {
+            live = null;
+        }
+        if (!line.hasText() && (finalText == null || finalText.isBlank())) {
+            return; // 屏幕上本来就没字，不用发清屏
+        }
+        broadcastSpeechStream(line.id, finalText == null ? "" : finalText, true);
+        if (finalText != null && !finalText.isBlank()) {
+            LOGGER.info("流式台词完成：{} 字，屏幕上推了 {} 次", finalText.length(), line.pushes);
+        } else {
+            LOGGER.info("流式台词作废（模型改口/只回了 SILENT），推了 {} 次后清屏", line.pushes);
+        }
+    }
+
+    /** 把当前这句作废（模型只回了 SILENT、请求失败、被新一轮顶掉）。 */
+    private void discardLive() {
+        LiveSpeech line = this.live;
+        if (line == null) {
+            return;
+        }
+        this.live = null;
+        closeLive(line, "");
+    }
+
+    private void discardLive(LiveSpeech line) {
+        if (line != null && line == live) {
+            live = null;
+        }
+        closeLive(line, "");
+    }
+
+    /** 把一个流式快照发给所有装了本模组的玩家。 */
+    private void broadcastSpeechStream(long id, String text, boolean done) {
+        broadcastSpeechStream(id, tag(), text, done);
+    }
+
+    private void broadcastSpeechStream(long id, String prefix, String text, boolean done) {
+        SpeechStreamPayload payload = new SpeechStreamPayload(id, prefix, text, done);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (McAiPlatform.get().canSend(player, SpeechStreamPayload.TYPE)) {
+                McAiPlatform.get().sendToPlayer(player, payload);
+            }
+        }
+    }
+
+    /** 只补语音、不碰文字（流式已经把字走完了）。 */
+    private void speakVoiceOnly(String body) {
+        TtsClient tts = ttsClient;
+        if (tts == null || !tts.usable()) {
+            return;
+        }
+        beginRequest(AiPhase.SPEAKING, "正在生成语音");
+        long requestedAt = System.nanoTime();
+        tts.synthesize(body).whenComplete((voice, error) -> server.execute(() -> {
+            endRequest("待命");
+            if (error != null || voice == null) {
+                reportVoiceFailureBriefly();
+                return;
+            }
+            long waited = (System.nanoTime() - requestedAt) / 1_000_000L;
+            if (waited > MAX_VOICE_LAG_MS) {
+                LOGGER.info("语音延迟 {} ms 超过上限，本条只保留文字", waited);
+                return;
+            }
+            broadcastAudio(body, voice);
+        }));
+    }
+
+    /**
      * 发送一句 AI 台词，文字和语音一起出：合成好了同时发出，超过 8 秒还没好就先发文字。
      */
     private void deliverAiLine(String text) {
@@ -1051,11 +1382,44 @@ public final class AiDirector {
      */
     private void deliverAiLine(String text, boolean waitForVoice, Runnable afterShown) {
         String body = safeText(text, MAX_AI_TEXT);
+        // 这句是不是刚从模型流出来的？是的话屏幕上已经走过一遍了
+        LiveSpeech streamed = this.live;
+        this.live = null;
         if (body.isBlank()) {
+            discardLive(streamed);
             return;
         }
         // 先记进对话记录：它下一句要知道自己刚说过什么
         memory.aiSaid(body);
+        if (streamed != null && streamed.hasText()) {
+            boolean same = sameLine(streamed.shown, body);
+            closeLive(streamed, same ? body : "");
+            if (same) {
+                // 字已经在聊天栏里跟着模型走完了：客户端收到上面的 done 就把动画行撤掉，
+                // 紧接着这一条真正的聊天消息落进去（所以对所有人都发，不做区分）
+                broadcast(tag() + "" + body);
+                if (afterShown != null) {
+                    afterShown.run();
+                }
+                speakVoiceOnly(body);
+                return;
+            }
+        }
+        if (config.flow().streaming()) {
+            // 流式模式只往聊天栏写：这句没赶上流（重试/改口/断流）就直接落一句，
+            // 不再回屏幕中间去铺字幕——那才是不想要的东西
+            broadcast(tag() + "" + body);
+            if (afterShown != null) {
+                afterShown.run();
+            }
+            speakVoiceOnly(body);
+            return;
+        }
+        if (config.flow().typing()) {
+            // 「等语音后匀速」：交给逐字铺开那条路，语音/字速都在那边算
+            deliverTypedLine(body, waitForVoice, afterShown);
+            return;
+        }
         TtsClient tts = ttsClient;
         if (tts == null || !tts.usable()) {
             broadcast(tag() + "" + body);
@@ -1097,6 +1461,93 @@ public final class AiDirector {
             }
             broadcastAudio(body, voice);
         }));
+    }
+
+    /**
+     * 逐字铺开一句台词（「表现」页的 VOICE_SYNC）。
+     *
+     * <p>顺序：先算这句要铺多久（有语音就按音频时长，没有就按字速）→ 发 {@link SpeechPayload}
+     * 让客户端开始逐字显示 → 铺完再把整句落进聊天栏、并执行 {@code afterShown}
+     * （求情倒计时就是靠它从“说完”开始算的）。</p>
+     *
+     * <p>语音迟迟不回（>8 秒）就先按字速开铺，别让画面干等；语音到了只补播放，不重复铺字。</p>
+     */
+    private void deliverTypedLine(String body, boolean waitForVoice, Runnable afterShown) {
+        TtsClient tts = ttsClient;
+        boolean canVoice = tts != null && tts.usable();
+        long id = ++speechId;
+        java.util.concurrent.atomic.AtomicBoolean begun =
+                new java.util.concurrent.atomic.AtomicBoolean();
+        if (!canVoice) {
+            startTypedSpeech(body, 0, id, afterShown, begun);
+            return;
+        }
+        beginRequest(AiPhase.SPEAKING, "正在生成语音");
+        if (!waitForVoice) {
+            startTypedSpeech(body, 0, id, afterShown, begun);
+        } else {
+            scheduler.schedule(() -> server.execute(
+                    () -> startTypedSpeech(body, 0, id, afterShown, begun)),
+                    8L, TimeUnit.SECONDS);
+        }
+        long requestedAt = System.nanoTime();
+        tts.synthesize(body).whenComplete((voice, error) -> server.execute(() -> {
+            endRequest("待命");
+            if (error != null || voice == null) {
+                reportVoiceFailureBriefly();
+                // 没语音也要把字铺开，不能因为 TTS 挂了就整句消失
+                startTypedSpeech(body, 0, id, afterShown, begun);
+                return;
+            }
+            startTypedSpeech(body, voice.durationMs(), id, afterShown, begun);
+            long waited = (System.nanoTime() - requestedAt) / 1_000_000L;
+            if (waited > MAX_VOICE_LAG_MS) {
+                LOGGER.info("语音延迟 {} ms 超过上限，本条只保留文字", waited);
+                return;
+            }
+            broadcastAudio(body, voice);
+        }));
+    }
+
+    /**
+     * 真正开始铺：同一句只铺一次（语音回得晚于 8 秒兜底时，这里会被第二次调到）。
+     *
+     * @param audioMs 音频时长；0 表示没有音频，按字速算
+     */
+    private void startTypedSpeech(String body, int audioMs, long id, Runnable afterShown,
+                                  java.util.concurrent.atomic.AtomicBoolean gate) {
+        if (!gate.compareAndSet(false, true)) {
+            return;
+        }
+        int cps = config.flow().revealCps();
+        int duration = SpeechTiming.planDurationMs(body, audioMs, cps);
+        broadcastSpeech(id, body, duration, cps);
+        Runnable finish = () -> {
+            // 客户端把逐字那行“转正”成最终文本，没装模组的玩家照旧收一条聊天
+            broadcastSpeechStream(id, tag(), body, true);
+            broadcast(tag() + "" + body);
+            if (afterShown != null) {
+                afterShown.run();
+            }
+        };
+        if (duration <= 0) {
+            finish.run();
+            return;
+        }
+        // 多给 120ms：客户端按同样的时长铺字，别让聊天栏抢在最后一个字前面
+        scheduler.schedule(() -> server.execute(finish), duration + 120L,
+                TimeUnit.MILLISECONDS);
+    }
+
+    /** 把“开始铺这句”发出去；没装本模组的客户端照旧只在聊天栏看到整句。 */
+    private void broadcastSpeech(long id, String text, int durationMs, int cps) {
+        LOGGER.info("逐字台词：{} 字 / {} ms（字速 {}/秒）", text.length(), durationMs, cps);
+        SpeechPayload payload = new SpeechPayload(id, tag(), text, durationMs, cps);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (McAiPlatform.get().canSend(player, SpeechPayload.TYPE)) {
+                McAiPlatform.get().sendToPlayer(player, payload);
+            }
+        }
     }
 
     /** 语音合成失败时给玩家一句可见提示，但不要每句台词都刷屏。 */
@@ -1389,32 +1840,8 @@ public final class AiDirector {
         boolean finalRound = !initial && round >= config.maxPleadRounds();
         StringBuilder builder = new StringBuilder();
 
-        if (initial) {
-            builder.append("当前阶段：牌已摊开，玩家还没说话。这一轮**只放话，不动手**。\n")
-                    .append("- mode 必须填 PLEAD。\n")
-                    .append("- choiceId 填你打算用的候选；targetAliases 填你打算动的对象。")
-                    .append("这只是你心里的打算，说不说出去由你定。\n")
-                    .append("- announcement 是你当众说的话，一两句、用第一人称：可以亮出要对谁用哪张牌，")
-                    .append("也可以只透露一点、甚至完全藏着吊胃口；可以叫他们讨好你、解释、求饶，")
-                    .append("也可以只是放个话，全看你的性格。玩家名字要写真实名字，不要出现 P1 这种代号。\n")
-                    .append("- reason 写你为什么挑这张牌和这个人，一句话，执行时才会显示在结算面板上。\n")
-                    .append("- 放话之后玩家有 ").append(config.pleaSeconds())
-                    .append(" 秒开口的时间；时间一到你才决定动不动手。本轮不会执行。\n")
-                    .append("- 这不是最终决定：之后你还能换牌、换目标或放弃，")
-                    .append("所以不要在候选之间来回比较，想清楚就提交。\n");
-        } else {
-            builder.append("当前阶段：第 ").append(round).append("/")
-                    .append(config.maxPleadRounds()).append(" 轮开口时间的倒计时结束。");
-            if (finalRound) {
-                builder.append("现在必须定下来：EXECUTE 立刻动手（可以换牌或换目标），或 ABANDON 就此作罢。\n");
-            } else {
-                builder.append("现在由你决定：EXECUTE 立刻动手；PLEAD 再给他们一轮（也可以顺手换牌或换目标）；")
-                        .append("ABANDON 就此作罢。\n")
-                        .append("如果你觉得他们说得动你，就再给一轮；如果他们只是在喊口号，动手也行。\n");
-            }
-            builder.append("- announcement 是你此刻对他们说的话：可以是回应他们刚才说的、嘲讽，或者宣布动手或放弃。")
-                    .append("两三句以内，用第一人称。\n");
-        }
+        builder.append(DecisionPrompts.stageText(initial, config.maxPleadRounds(),
+                config.pleaSeconds(), round, finalRound));
 
         builder.append("\n本轮固定候选（整轮不可重抽；targetMode=ALL 的牌对所有人生效，宣战时对所有人说，不要说只针对某一个人）：\n")
                 .append(candidateList());
@@ -1630,5 +2057,33 @@ public final class AiDirector {
     }
 
     private record ChatLine(String name, String text, long time) {
+    }
+
+    /**
+     * 一句正跟着模型流出来的台词。
+     *
+     * <p>模型每多吐一点，{@link #livePreview} 就把“到此刻为止能看的整句”算一遍推给客户端。
+     * 结束时以清洗后的最终全文为准，和屏幕上不一样的（比如截断、改口）就整句重铺。</p>
+     */
+    private static final class LiveSpeech {
+        final long id;
+        /** 闲聊类台词要按“最多两句”收口，放话类不能收（收了口径就不一样了）。 */
+        final boolean chat;
+        /** 模型原话（未清洗）。 */
+        String raw = "";
+        /** 已清洗、已经发到屏幕上的样子。 */
+        String shown = "";
+        long pushedAt;
+        int pushes;
+        boolean closed;
+
+        LiveSpeech(long id, boolean chat) {
+            this.id = id;
+            this.chat = chat;
+        }
+
+        boolean hasText() {
+            return !shown.isBlank();
+        }
     }
 }

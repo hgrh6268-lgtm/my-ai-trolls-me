@@ -1168,14 +1168,14 @@
     {
       "id": "attribute_tiny",
       "title": "袖珍冒险家",
-      "description": "暂时把目标体型缩放设为零点七五，三十秒后恢复原本大小。",
+      "description": "暂时把目标体型缩放设为零点七五，一分半后恢复原本大小。",
       "alignment": "neutral",
       "targetMode": "SINGLE",
       "executor": "ATTRIBUTE",
       "parameters": {
         "attribute": "minecraft:generic.scale",
         "value": 0.75,
-        "durationSeconds": 30
+        "durationSeconds": 90
       },
       "enabled": true
     },
@@ -2778,28 +2778,28 @@
     {
       "id": "fx_tiny",
       "title": "缩小药水",
-      "description": "一分钟内你只有原来六成高，窄缝能钻，够东西会有点费劲。",
+      "description": "一分半内你只有原来六成高，窄缝能钻，够东西会有点费劲。",
       "alignment": "neutral",
       "targetMode": "SINGLE",
       "executor": "ATTRIBUTE",
       "parameters": {
         "attribute": "minecraft:generic.scale",
         "value": 0.6,
-        "durationSeconds": 60
+        "durationSeconds": 90
       },
       "enabled": true
     },
     {
       "id": "fx_giant_brief",
       "title": "短暂的巨人",
-      "description": "三十秒的 1.6 倍身型，看得远，也更容易被箭射中。",
+      "description": "一分半的 1.6 倍身型，看得远，也更容易被箭射中。",
       "alignment": "neutral",
       "targetMode": "SINGLE",
       "executor": "ATTRIBUTE",
       "parameters": {
         "attribute": "minecraft:generic.scale",
         "value": 1.6,
-        "durationSeconds": 30
+        "durationSeconds": 90
       },
       "enabled": true
     },
@@ -3004,28 +3004,28 @@
     {
       "id": "fx_tiny_shame",
       "title": "缩成小人",
-      "description": "一分钟只有原来一半高，所有的台阶都变成墙。",
+      "description": "一分半只有原来一半高，所有的台阶都变成墙。",
       "alignment": "bad",
       "targetMode": "SINGLE",
       "executor": "ATTRIBUTE",
       "parameters": {
         "attribute": "minecraft:generic.scale",
         "value": 0.5,
-        "durationSeconds": 60
+        "durationSeconds": 90
       },
       "enabled": true
     },
     {
       "id": "fx_giant_clumsy",
       "title": "巨人笨拙",
-      "description": "四十秒的 1.8 倍身型，进不了门，还容易被围。",
+      "description": "一分半的 1.8 倍身型，进不了门，还容易被围。",
       "alignment": "bad",
       "targetMode": "SINGLE",
       "executor": "ATTRIBUTE",
       "parameters": {
         "attribute": "minecraft:generic.scale",
         "value": 1.8,
-        "durationSeconds": 40
+        "durationSeconds": 90
       },
       "enabled": true
     },

@@ -35,6 +35,14 @@ public interface ServerHooks {
 
     void afterDeath(BiConsumer<LivingEntity, DamageSource> action);
 
+    /**
+     * 方块破坏**之前**：返回 {@code false} 取消这次破坏（方块留下、不掉落、不耗耐久）。
+     *
+     * <p>刷新圣镐挖满 5 次后要靠它把镐“锁住”。Fabric 用
+     * {@code PlayerBlockBreakEvents.BEFORE}，NeoForge 用可取消的 {@code BlockEvent.BreakEvent}。</p>
+     */
+    void beforeBlockBreak(Predicate<BlockBreakEvent> action);
+
     void afterBlockBreak(Consumer<BlockBreakEvent> action);
 
     void onPlayerJoin(Consumer<ServerPlayer> action);

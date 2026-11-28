@@ -61,6 +61,8 @@ public final class GameActionExecutor {
     private static final Logger LOGGER = LoggerFactory.getLogger("mcai/actions");
     private static final Random RANDOM = new Random();
     private static final int TICKS_PER_SECOND = 20;
+    /** 玩家死亡/重连期间找不到在线对象时，还原记录最多保留这么久。 */
+    private static final long OFFLINE_GRACE_NANOS = TimeUnit.MINUTES.toNanos(10);
 
     private static final Set<Block> UNSAFE_BLOCKS = Set.of(
             Blocks.CACTUS, Blocks.MAGMA_BLOCK, Blocks.FIRE, Blocks.SOUL_FIRE,
@@ -104,6 +106,31 @@ public final class GameActionExecutor {
         } catch (RuntimeException exception) {
             LOGGER.error("Action {} failed safely", action.id(), exception);
         }
+    }
+
+    /**
+     * 玩家死亡/退出时调用：把他身上所有未到期的属性改写立刻还原。
+     *
+     * <p>死亡后服务端会换一个新的 {@code ServerPlayer} 对象，旧记录里握着的那个
+     * 已经作废；这里按 UUID 找到当下这个对象来写回，避免“变小跟着进下一命”。
+     * 控制效果（反向操作）是客户端状态，重连后本来就失效，顺手也撤掉。</p>
+     */
+    public static void clearPlayerEffects(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        UUID id = player.getUUID();
+        for (Iterator<Map.Entry<AttributeKey, AttributeRestore>> iterator =
+                     ATTRIBUTE_RESTORES.entrySet().iterator(); iterator.hasNext(); ) {
+            Map.Entry<AttributeKey, AttributeRestore> entry = iterator.next();
+            if (!entry.getKey().playerId().equals(id)) {
+                continue;
+            }
+            AttributeRestore restore = entry.getValue();
+            restoreAttribute(player, restore.attributeId, restore.originalBaseValue);
+            iterator.remove();
+        }
+        CONTROL_RESTORES.keySet().removeIf(key -> key.playerId().equals(id));
     }
 
     /** Called by the mod's main/server-tick hook once per server tick. */
@@ -968,8 +995,12 @@ public final class GameActionExecutor {
             }
             ServerPlayer current = restore.server.getPlayerList().getPlayer(restore.player.getUUID());
             if (current == null) {
-                restoreAttribute(restore.player, restore.attributeId, restore.originalBaseValue);
-                iterator.remove();
+                // 死亡/重连的瞬间 getPlayer 会返回 null：旧对象已经作废，
+                // 往它身上写回没有意义；更关键的是**不能删记录**，否则复活后
+                // 新角色带着被改过的体型永远还原不回来。保留到玩家回来再写回。
+                if (now - restore.restoreAtNanos > OFFLINE_GRACE_NANOS) {
+                    iterator.remove();
+                }
                 continue;
             }
             restore.player = current;

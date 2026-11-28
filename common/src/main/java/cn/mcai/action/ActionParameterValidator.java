@@ -152,7 +152,8 @@ public final class ActionParameterValidator {
                     throw invalid(action, "attribute is not whitelisted: " + attribute);
                 }
                 number(parameters, "value", range.minimum(), range.maximum());
-                integer(parameters, "durationSeconds", 10, 60);
+                // 体型类按"一两分钟"给足时限；上限 120 秒，到期仍会写回原值
+                integer(parameters, "durationSeconds", 10, 120);
             }
             case CONTROLS -> {
                 keys(action, parameters, "mode", "durationSeconds");

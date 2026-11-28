@@ -3,7 +3,8 @@
   "package": "cn.mcai.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "KeyboardInputMixin"
+    "KeyboardInputMixin",
+    "ChatComponentAccess"
   ],
   "injectors": {
     "defaultRequire": 1

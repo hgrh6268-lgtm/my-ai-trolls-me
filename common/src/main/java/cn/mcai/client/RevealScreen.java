@@ -121,7 +121,10 @@ public class RevealScreen extends Screen {
         }
 
         if (allFlipped) {
-            graphics.drawCenteredString(this.font, "世界已冻结 · 用聊天求情，或输入 /mcai cards 重看牌面",
+            // 摊牌这段是否冻结由「表现」页决定，别在没冻的时候骗人说“已冻结”
+            graphics.drawCenteredString(this.font,
+                    (ClientAiStatus.frozen() ? "世界已冻结 · " : "")
+                            + "用聊天求情，或输入 /mcai cards 重看牌面",
                     0, 146, 0xFFB9C2CC);
         }
     }

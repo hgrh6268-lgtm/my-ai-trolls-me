@@ -3,6 +3,7 @@ package cn.mcai.item;
 import cn.mcai.McAiMod;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -15,6 +16,8 @@ public final class McItems {
     public static final String COMPRESSED_4 = "compressed_stick_4";
     public static final String FORGET_STICK = "forget_stick";
     public static final String FORGET_BLADE = "forget_blade";
+    public static final String REFRESH_STICK = "refresh_stick";
+    public static final String REFRESH_PICKAXE = "refresh_pickaxe";
 
     // 注意：不能在这里 new Item(...)。NeoForge 在 mod 构造阶段注册表已冻结，
     // Item 的构造函数会写注册表并抛 "Registry is already frozen"。
@@ -25,6 +28,8 @@ public final class McItems {
     public static Item COMPRESSED_STICK_4;
     public static Item FORGET_STICK_ITEM;
     public static Item FORGET_BLADE_ITEM;
+    public static Item REFRESH_STICK_ITEM;
+    public static Item REFRESH_PICKAXE_ITEM;
 
     public static final CreativeModeTab GROUP = CreativeModeTab.builder(
             CreativeModeTab.Row.TOP, 0)
@@ -37,6 +42,8 @@ public final class McItems {
                 output.accept(COMPRESSED_STICK_4);
                 output.accept(FORGET_STICK_ITEM);
                 output.accept(FORGET_BLADE_ITEM);
+                output.accept(REFRESH_STICK_ITEM);
+                output.accept(REFRESH_PICKAXE_ITEM);
             })
             .build();
 
@@ -57,8 +64,13 @@ public final class McItems {
                 new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
         platform.registerItem(FORGET_BLADE,
                 () -> FORGET_BLADE_ITEM = new ForgetBladeItem(ForgetBladeItem.properties()));
+        platform.registerItem(REFRESH_STICK, () -> REFRESH_STICK_ITEM = new RefreshStickItem(
+                new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+        platform.registerItem(REFRESH_PICKAXE, () -> REFRESH_PICKAXE_ITEM = new RefreshPickaxeItem(
+                new Item.Properties().rarity(Rarity.EPIC).fireResistant()
+                        .attributes(DiggerItem.createAttributes(RefreshTier.INSTANCE, 1.0F, -2.8F))));
         platform.registerCreativeTab("items", GROUP);
-        McAiMod.LOGGER.info("Registered {} item(s) and the creative tab", 6);
+        McAiMod.LOGGER.info("Registered {} item(s) and the creative tab", 8);
     }
 
     public static boolean isForgetStick(ItemStack stack) {
@@ -67,5 +79,18 @@ public final class McItems {
 
     public static boolean isForgetBlade(ItemStack stack) {
         return stack != null && !stack.isEmpty() && stack.getItem() == FORGET_BLADE_ITEM;
+    }
+
+    public static boolean isRefreshStick(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.getItem() == REFRESH_STICK_ITEM;
+    }
+
+    public static boolean isRefreshPickaxe(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.getItem() == REFRESH_PICKAXE_ITEM;
+    }
+
+    /** 手里那件是不是指定种类的刷新物品（恢复仪式用）。 */
+    public static boolean isRefresh(ItemStack stack, RecoverRitual.Kind kind) {
+        return kind == RecoverRitual.Kind.STICK ? isRefreshStick(stack) : isRefreshPickaxe(stack);
     }
 }
