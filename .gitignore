@@ -23,6 +23,9 @@ runs/
 logs/
 *.log
 
+# ---- 本机私有笔记（开发日志、交接说明等，只留在自己机器上）----
+_local/
+
 # ---- 本机配置与存档（可能含 API Key / 服务器地址 / 玩家 UUID）----
 config/mcai.json
 config/mcai-actions.json
