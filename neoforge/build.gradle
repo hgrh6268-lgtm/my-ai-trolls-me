@@ -65,6 +65,7 @@ processResources {
 }
 
 // NeoForge 的 JAR 带 -neoforge 后缀，和 Fabric 那个放同一个目录也不会搞混。
+// 非 base 分支再加一层前缀（例如 -personal-neoforge），不会和公开发布版撞名。
 tasks.named("jar") {
-	archiveClassifier = "neoforge"
+	archiveClassifier = (edition == "base") ? "neoforge" : edition + "-neoforge"
 }

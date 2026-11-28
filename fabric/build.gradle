@@ -53,6 +53,13 @@ tasks.named("jar") {
 	from { rootProject.project(":common").sourceSets.main.output.classesDirs }
 }
 
+// 非 base 分支（比如给自己机器编的 personal）在文件名上标出来，
+// 免得和公开发布版同名、装错包。
+if (edition != "base") {
+	tasks.matching { it.name in ["jar", "remapJar", "sourcesJar", "remapSourcesJar"] }
+			.configureEach { archiveClassifier.set(edition) }
+}
+
 tasks.withType(JavaCompile).configureEach {
 	options.release = 21
 }
