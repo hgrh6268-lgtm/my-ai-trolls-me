@@ -32,7 +32,14 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build (Fabric + NeoForge)
-        run: ./gradlew build --stacktrace
+        run: |
+          # GitHub Actions 是共享出口 IP，Maven Central 偶尔会对它返回 429 Too Many Requests。
+          # 这不是代码问题，重试一次基本就过。
+          ./gradlew build --stacktrace || {
+            echo "::warning::第一次构建失败，重试一次（常见原因是 Maven Central 限流）"
+            sleep 15
+            ./gradlew build --stacktrace
+          }
 
       - name: Collect JARs
         run: |

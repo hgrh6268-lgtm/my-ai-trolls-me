@@ -17,9 +17,12 @@ subprojects {
 	/*
 	 * 仓库顺序很重要：Loom / NeoForge MDG 会自己补官方仓库，但它们是插件应用时才加的，
 	 * 排在 gradle 脚本声明的仓库后面。如果 mavenCentral() 写在最前，Gradle 会先去
-	 * Maven Central 找 net.fabricmc / net.neoforged 的构件——那里没有，CI 上还会被限流
+	 * Maven Central 找 net.fabricmc / net.neoforged / loom 的构件——那里没有，CI 上还会被限流
 	 * （Received status code 429 Too Many Requests），整个构建就废了。
-	 * 所以：官方仓库放前面，并且明确不让 Central 接这两个 group。
+	 * 所以：官方仓库放前面，并且明确不让 Central 接这几个 group。
+	 *
+	 * 其中 loom 组是 Loom 自己在本地 maven 里生成的（loom:mappings），
+	 * 不该问任何外部仓库，问到了就会吃 429。
 	 */
 	repositories {
 		maven {
@@ -34,6 +37,7 @@ subprojects {
 			content {
 				excludeGroup "net.fabricmc"
 				excludeGroup "net.neoforged"
+				excludeGroup "loom"
 			}
 		}
 	}
