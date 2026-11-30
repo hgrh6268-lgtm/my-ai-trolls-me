@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_chestplate"
+    },
+    {
+      "item": "mcai:stealth_stick"
+    }
+  ],
+  "result": {
+    "id": "mcai:stealth_chestplate",
+    "count": 1
+  }
+}

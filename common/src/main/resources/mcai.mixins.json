@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ServerGamePacketListenerMixin",
-    "ServerPlayerFreezeMixin"
+    "ServerPlayerFreezeMixin",
+    "StealthSoundMixin",
+    "StealthTargetingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

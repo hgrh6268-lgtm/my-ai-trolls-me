@@ -13,18 +13,20 @@
   脚本 zero-plead-nochoice：       0 轮时先回一个没有 choiceId 的 PLEAD（应被追问一次）
 
 非决策请求（闲聊、即时回应）一律回一句短话。
-每次请求的提示词阶段会追加写到 /tmp/fake_model_requests.log，方便核对。
+每次请求的提示词阶段会追加写到 <系统临时目录>/fake_model_requests.log，方便核对。
 """
 import json
 import os
 import re
 import sys
+import tempfile
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 SCRIPT = sys.argv[2] if len(sys.argv) > 2 else "declare-plead-execute"
-LOG = "C:/tmp/fake_model_requests.log"
+TMP = tempfile.gettempdir()
+LOG = os.path.join(TMP, "fake_model_requests.log")
 
 decision_count = 0
 sessions = 0
@@ -53,7 +55,7 @@ def build_decision(prompt):
     beta = alias_of(prompt, "BotBeta")
     if SCRIPT == "open-dossier":
         # 第一次决策请求翻卷宗，第二次（提示词里有“已按你的要求翻开”）才真正提交
-        with open("C:/tmp/dossier_probe.log", "a", encoding="utf-8") as probe:
+        with open(os.path.join(TMP, "dossier_probe.log"), "a", encoding="utf-8") as probe:
             probe.write("REQ#%d want=%s ids=%s has_catalog=%s\n" % (
                 n, "已按你的要求翻开" in prompt,
                 re.findall(r"\b(d\d+)\b", prompt)[:4], "可翻阅的卷宗" in prompt))

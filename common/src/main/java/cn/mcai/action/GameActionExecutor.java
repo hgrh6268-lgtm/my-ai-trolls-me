@@ -1091,8 +1091,10 @@ public final class GameActionExecutor {
 
     private static List<ServerPlayer> onlinePlayers(List<ServerPlayer> targets) {
         List<ServerPlayer> players = new ArrayList<>(targets.size());
+        long now = System.currentTimeMillis();
         for (ServerPlayer player : targets) {
-            if (player != null && player.connection != null && !player.isRemoved()) {
+            if (player != null && player.connection != null && !player.isRemoved()
+                    && !cn.mcai.item.StealthState.unseenByAi(player, now)) {
                 players.add(player);
             }
         }

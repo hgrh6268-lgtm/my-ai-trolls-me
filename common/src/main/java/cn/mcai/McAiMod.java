@@ -84,6 +84,11 @@ public final class McAiMod {
     private static volatile AiDirector director;
     private static volatile PersonaPresets personas;
 
+    /** 隐身木棍等物品侧安全访问 director（AI 没启动时返回空）。 */
+    public static java.util.Optional<AiDirector> directorForStealth() {
+        return java.util.Optional.ofNullable(director);
+    }
+
     public static AiDirector director() {
         return director;
     }
@@ -694,6 +699,8 @@ public final class McAiMod {
             ForgetRitual.reset();
             ForgetStun.reset();
             RecoverRitual.reset();
+            cn.mcai.item.StealthToggleRitual.reset();
+            cn.mcai.item.StealthState.clearAll();
             LOCK_HINT_AT.clear();
         });
 
@@ -704,6 +711,13 @@ public final class McAiMod {
             ForgetRitual.tick(server);
             ForgetStun.tick(server);
             RecoverRitual.tick(server);
+            cn.mcai.item.StealthToggleRitual.tick(server);
+            // 隐身战甲每 10 秒刷新一次药效与速度档位
+            if (server.getTickCount() % cn.mcai.item.StealthArmorEffects.checkTicks() == 0) {
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    cn.mcai.item.StealthArmorEffects.tick10(player);
+                }
+            }
             AiDirector current = director;
             if (current == null) {
                 if (FreezeController.isFrozen()) {
@@ -778,7 +792,9 @@ public final class McAiMod {
         });
 
         hooks.onPlayerLeave(player -> {
-            // 退出后 10 分钟内重连还算同一条记录；这里不硬清，靠 tick 的宽限兜底。
+            // 隐身状态不跨退出保留；下次进来是全新身份
+            cn.mcai.item.StealthState.clear(player.getUUID(), player.getScoreboardName());
+            cn.mcai.item.StealthToggleRitual.clear(player);
             AiDirector current = director;
             if (current != null) {
                 current.memory().playerLeft(player);

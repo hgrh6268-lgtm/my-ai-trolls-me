@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_thing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mcai:compressed_stick_4"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_thing"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mcai:stealth_stick",
+      "mcai:stealth_stick_long",
+      "mcai:stealth_stick_strong"
+    ]
+  }
+}

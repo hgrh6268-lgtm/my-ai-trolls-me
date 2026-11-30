@@ -4,19 +4,21 @@
 用法：python tools/stub_api.py [端口=8081] [期望的Key=test-key]
 - POST /v1/chat/completions：Key 正确返回一句固定补全；错误返回 401。
 - POST /v1/audio/speech：Key 正确返回 1 秒 16k 单声道 WAV；错误 401。
-每次请求把方法和 Authorization 头写到 C:/tmp/stub_api.log。
+每次请求把方法和 Authorization 头写到 <系统临时目录>/stub_api.log。
 """
 import io
 import json
+import os
 import struct
 import sys
+import tempfile
 import time
 import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8081
 KEY = sys.argv[2] if len(sys.argv) > 2 else "test-key"
-LOG = "C:/tmp/stub_api.log"
+LOG = os.path.join(tempfile.gettempdir(), "stub_api.log")
 
 
 def wav_bytes(seconds=1.0, rate=16000):

@@ -444,9 +444,9 @@ public final class AiDirector {
         broadcast(tag() + "思考中…（思考等级：" + config.thinkingLevel().label() + "）");
         LiveSpeech line = beginLive();
         CompletableFuture<AiDecision> pending = line != null
-                ? client.decideStream(system, user, ids, playerRefs, config.maxDecisionTokens(),
+                ? client.decideStream(system, user, ids, visibleRefs(), config.maxDecisionTokens(),
                         dossierIds, text -> server.execute(() -> onLiveText(line, text)))
-                : client.decide(system, user, ids, playerRefs, config.maxDecisionTokens(), dossierIds);
+                : client.decide(system, user, ids, visibleRefs(), config.maxDecisionTokens(), dossierIds);
         pending
                 // 截断会自动重试，翻卷宗还会再问一次，所以整体上限按三次请求算
                 .orTimeout(3L * (config.requestTimeoutSeconds() + 5L), TimeUnit.SECONDS)
@@ -464,7 +464,7 @@ public final class AiDirector {
                     String followUp = user + "\n\n" + opened
                             + "\n\n（已按你的要求翻开上面的卷宗。现在请重新提交最终决定，"
                             + "openDossiers 填空数组。）";
-                    return client.decide(system, followUp, ids, playerRefs,
+                    return client.decide(system, followUp, ids, visibleRefs(),
                             config.maxDecisionTokens(), List.of());
                 })
                 .whenComplete((decision, error) -> server.execute(() -> {
@@ -574,9 +574,9 @@ public final class AiDirector {
         beginRequest(AiPhase.THINKING, "正在补一个最终决定");
         LiveSpeech line = beginLive();
         CompletableFuture<AiDecision> pending = line != null
-                ? client.decideStream(system, user, ids, playerRefs, config.maxDecisionTokens(),
+                ? client.decideStream(system, user, ids, visibleRefs(), config.maxDecisionTokens(),
                         dossiers.currentIds(), text -> server.execute(() -> onLiveText(line, text)))
-                : client.decide(system, user, ids, playerRefs, config.maxDecisionTokens(),
+                : client.decide(system, user, ids, visibleRefs(), config.maxDecisionTokens(),
                         dossiers.currentIds());
         pending
                 .orTimeout(config.requestTimeoutSeconds() + 5L, TimeUnit.SECONDS)
@@ -621,9 +621,13 @@ public final class AiDirector {
         }
         // 模型自己编的英文下划线代号（形如 xxx_yyy_zzz）不是给人听的
         text = text.replaceAll("[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+", " ");
-        for (PlayerRef ref : playerRefs) {
+        // 只替换"现在还看得见"的代号：隐身者的 P 编号不该被翻译成真名，
+        // 否则 AI 只要回一个 P2 就能把隐身的人喊出来。
+        for (PlayerRef ref : visibleRefs()) {
             text = text.replaceAll("(?i)(?<![A-Za-z0-9])" + ref.alias() + "(?![0-9])", ref.name());
         }
+        // 剩下的编号（比如已经隐身的那个 P2）一律变成"那个人"，别把编号念给玩家听
+        text = text.replaceAll("(?i)(?<![A-Za-z0-9])P\\d+(?![0-9])", "那个人");
         text = text.strip().replaceAll("^[，,。：:；;、\\s]+", "").replaceAll("[（(]\\s*[)）]", " ")
                 .replaceAll("\\s{2,}", " ").strip();
         return text;
@@ -796,7 +800,11 @@ public final class AiDirector {
     }
 
     private List<ServerPlayer> resolveTargets(ActionDefinition action, AiDecision decision) {
-        List<ServerPlayer> online = server.getPlayerList().getPlayers();
+        // 隐身玩家不可被任何指令选中（含 ALL / SINGLE / 别名三种分支）
+        long nowMs = System.currentTimeMillis();
+        List<ServerPlayer> online = server.getPlayerList().getPlayers().stream()
+                .filter(p -> !cn.mcai.item.StealthState.unseenByAi(p, nowMs))
+                .toList();
         if (action.targetMode() == ActionDefinition.TargetMode.ALL) {
             return List.copyOf(online);
         }
@@ -1687,6 +1695,20 @@ public final class AiDirector {
         }));
     }
 
+    /** 隐身木棍切换时调用：记一条"有人突然查不到"的匿名事件，让 AI 察觉异常。 */
+    public void noteStealthDisappeared(ServerPlayer player, boolean hidden) {
+        if (player == null || memory == null) {
+            return;
+        }
+        if (hidden) {
+            memory.record("世界信号里有人突然消失了：信息查询异常，无法确认身份，可能已经隐身",
+                    cn.mcai.event.EventKind.OTHER, null, 3_000L);
+        } else {
+            memory.record("之前消失的信号重新出现了，但暂时无法确认是谁",
+                    cn.mcai.event.EventKind.OTHER, null, 3_000L);
+        }
+    }
+
     /** /mcai cards：重播当前牌面。 */
     public void showCards(ServerPlayer player) {
         if (player == null) {
@@ -1852,7 +1874,8 @@ public final class AiDirector {
                 .append(initial ? "。这是你第一次亮牌。\n"
                         : "。你可以保持、换牌或放弃；EXECUTE 必须给出候选内 choiceId。\n");
         builder.append("\n玩家与目标代号（含当前状态）：\n");
-        for (PlayerRef ref : playerRefs) {
+        long nowMs = System.currentTimeMillis();
+        for (PlayerRef ref : visibleRefs()) {
             ServerPlayer player = server.getPlayerList().getPlayer(playerAliases.get(ref.alias()));
             if (player != null) {
                 int dread = DreadTracker.level(player.getScoreboardName());
@@ -1863,6 +1886,19 @@ public final class AiDirector {
                         .append("｜隐性标签：").append(PlayerTags.describe(server, player))
                         .append('\n');
             }
+        }
+        // 隐身玩家：不给代号、不给状态，只留一条"查询异常"占位。
+        // AI 能察觉有人突然查不到，但既不知道是谁也选不中。
+        int hiddenCount = 0;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (cn.mcai.item.StealthState.unseenByAi(player, nowMs)) {
+                hiddenCount++;
+                builder.append("- ??? = 玩家信息查询异常，无法显示｜可能已经隐身｜不可选中\n");
+            }
+        }
+        if (hiddenCount > 0) {
+            builder.append("（有 ").append(hiddenCount)
+                    .append(" 个目标信息查询异常；不要为他们分配代号，也不要选他们。）\n");
         }
         String eventsText = PromptBudget.tail(memory.recentEvents(18), EVENT_TOKEN_BUDGET);
         builder.append("\n最近世界事件（按重要程度排序，越靠前越值得提；状态类靠后但也确实发生过）：\n")
@@ -1913,14 +1949,41 @@ public final class AiDirector {
         return builder.toString().stripTrailing();
     }
 
+    /**
+     * 当前真正该出现在 AI 眼里的代号表：在快照之后才隐身的人要实时剔除。
+     *
+     * <p>只靠 {@link #capturePlayers()} 在开局过滤是不够的——玩家可能在一轮裁决中途
+     * 打开隐身。那样他会同时保留 P 编号（提示词里能看见、工具 enum 里也能选）
+     * 又出现在 {@code ???} 占位里，AI 就会当成"多了一个人"，甚至直接点他的编号。
+     * 真机测试里它确实这么干了（"StealthTester，别装死！"）。</p>
+     */
+    private List<PlayerRef> visibleRefs() {
+        long now = System.currentTimeMillis();
+        List<PlayerRef> visible = new ArrayList<>(playerRefs.size());
+        for (PlayerRef ref : playerRefs) {
+            ServerPlayer player = server.getPlayerList().getPlayer(playerAliases.get(ref.alias()));
+            if (player == null || cn.mcai.item.StealthState.unseenByAi(player, now)) {
+                continue;
+            }
+            visible.add(ref);
+        }
+        return visible;
+    }
+
     private void capturePlayers() {
         List<ServerPlayer> online = new ArrayList<>(server.getPlayerList().getPlayers());
         Collections.shuffle(online);
         Map<String, UUID> aliases = new LinkedHashMap<>();
         Map<UUID, String> reverse = new HashMap<>();
         List<PlayerRef> refs = new ArrayList<>();
+        long now = System.currentTimeMillis();
         for (int i = 0; i < online.size() && i < 99; i++) {
             ServerPlayer player = online.get(i);
+            if (cn.mcai.item.StealthState.unseenByAi(player, now)) {
+                // 隐身玩家不分配 P 编号：AI 既选不中，也拿不到他的状态。
+                // "他突然查不到"这件事另外记一条世界事件，让 AI 察觉异常。
+                continue;
+            }
             PlayerRef ref = PlayerRef.of(i + 1, player.getScoreboardName());
             refs.add(ref);
             aliases.put(ref.alias(), player.getUUID());

@@ -108,6 +108,10 @@ public final class GameEventLog {
         if (text == null || text.isBlank()) {
             return;
         }
+        // 隐身玩家不再入库（已有记录保留不动，让 AI 察觉"突然查不到"）
+        if (cn.mcai.item.StealthState.isHiddenName(subject)) {
+            return;
+        }
         long now = System.currentTimeMillis();
         String body = clean(text, 280);
         Entry last = events.peekLast();
@@ -126,6 +130,9 @@ public final class GameEventLog {
 
     public void chat(ServerPlayer sender, String text) {
         if (sender == null || text == null || text.isBlank()) {
+            return;
+        }
+        if (cn.mcai.item.StealthState.isHidden(sender)) {
             return;
         }
         chats.addLast(new Chat(sender.getUUID(), clean(sender.getScoreboardName(), 32),
@@ -176,6 +183,11 @@ public final class GameEventLog {
         if (!(entity instanceof ServerPlayer player)) {
             return;
         }
+        if (cn.mcai.item.StealthState.isHidden(player)) {
+            lastDamageAt.remove(player.getUUID());
+            statusMarks.keySet().removeIf(key -> key.startsWith(player.getScoreboardName() + "|"));
+            return;
+        }
         String cause = source == null ? "未知原因"
                 : clean(source.getLocalizedDeathMessage(player).getString(), 140);
         StringBuilder text = new StringBuilder("玩家 ").append(player.getScoreboardName())
@@ -203,6 +215,9 @@ public final class GameEventLog {
     public void damage(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source,
                        float amount) {
         if (player == null || source == null || amount < 0.5F) {
+            return;
+        }
+        if (cn.mcai.item.StealthState.isHidden(player)) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -282,6 +297,9 @@ public final class GameEventLog {
 
     public void blockBroken(ServerPlayer player, ItemStack tool, net.minecraft.core.BlockPos pos,
                             net.minecraft.world.level.block.state.BlockState state) {
+        if (cn.mcai.item.StealthState.isHidden(player)) {
+            return;
+        }
         String block = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
         record("玩家 " + player.getScoreboardName() + " 在 "
                 + pos.getX() + "," + pos.getY() + "," + pos.getZ() + " 破坏了 " + block,
@@ -294,6 +312,10 @@ public final class GameEventLog {
         }
         itemScanTicker = 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (cn.mcai.item.StealthState.isHidden(player)) {
+                inventories.remove(player.getUUID());
+                continue;
+            }
             Map<Item, Integer> previous = inventories.get(player.getUUID());
             Map<Item, Integer> current = itemCounts(player);
             if (previous == null) {
@@ -328,6 +350,9 @@ public final class GameEventLog {
         }
         statusScanTicker = 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (cn.mcai.item.StealthState.isHidden(player)) {
+                continue;
+            }
             String name = player.getScoreboardName();
             if (player.getHealth() <= 6.0F) {
                 noteStatus(name, "低血量", "玩家 " + name + " 只剩 "
@@ -446,6 +471,10 @@ public final class GameEventLog {
             for (int j = i + 1; j < players.size(); j++) {
                 ServerPlayer a = players.get(i);
                 ServerPlayer b = players.get(j);
+                if (cn.mcai.item.StealthState.isHidden(a)
+                        || cn.mcai.item.StealthState.isHidden(b)) {
+                    continue;
+                }
                 if (a.level() != b.level() || a.distanceToSqr(b) < 64.0 * 64.0) {
                     continue;
                 }

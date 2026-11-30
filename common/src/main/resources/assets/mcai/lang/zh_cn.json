@@ -17,5 +17,11 @@
   "item.mcai.refresh_pickaxe.tip1": "挖掉任意方块，原处会重新长出同一个方块（掉落照常）",
   "item.mcai.refresh_pickaxe.tip2": "挖掘等级 6 / 速度 11 · 时运 30；挖满 5 次锁定，按住右键 20 秒恢复（断点续接）",
   "item.mcai.refresh_pickaxe.remaining": "剩余挖掘：%s/%s",
-  "item.mcai.refresh_pickaxe.locked": "已锁定 · 长按右键 20 秒恢复（断点续接）"
+  "item.mcai.refresh_pickaxe.locked": "已锁定 · 长按右键 20 秒恢复（断点续接）",
+  "item.mcai.stealth_stick": "隐身木棍",
+  "item.mcai.stealth_stick.tip1": "长按右键 5 秒切换隐身（松手保留进度）",
+  "item.mcai.stealth_stick.tip2": "隐身后 AI 不再记录你，也无法选中你",
+  "item.mcai.stealth_chestplate": "隐身战甲",
+  "item.mcai.stealth_armor.tip1": "穿上：5 分钟彻底隐身 → 3 分钟渐显（第 6 分钟起才会被发现）",
+  "item.mcai.stealth_armor.tip2": "静止加速度（最高 X），移动降档（保底 II）；脱下重穿刷新"
 }

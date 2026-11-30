@@ -5,13 +5,29 @@
 """
 import os
 import sys
+import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
 GUI_W, GUI_H = 360, 216
 SCALE = 3
-OUT = os.path.join("C:", os.sep, "tmp", "preview")
-FONT_PATH = "C:/Windows/Fonts/msyh.ttc"
+OUT = os.path.join(tempfile.gettempdir(), "preview")
+
+
+def _find_font():
+    """挑一个装得上的中文字体；找不到就退回 PIL 自带位图字体（只影响预览观感）。"""
+    win = os.environ.get("WINDIR") or os.path.join("C:", os.sep, "Windows")
+    for p in (os.path.join(win, "Fonts", "msyh.ttc"),
+              os.path.join(win, "Fonts", "simhei.ttf"),
+              "/System/Library/Fonts/PingFang.ttc",
+              "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+              "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"):
+        if os.path.exists(p):
+            return p
+    return None
+
+
+FONT_PATH = _find_font()
 
 WHITE = (237, 242, 250)
 TEXT = (185, 199, 216)
@@ -39,7 +55,8 @@ class Canvas:
     def __init__(self):
         self.image = Image.new("RGB", (GUI_W * SCALE, GUI_H * SCALE), (24, 28, 36))
         self.draw = ImageDraw.Draw(self.image)
-        self.font = ImageFont.truetype(FONT_PATH, 9 * SCALE)
+        self.font = (ImageFont.truetype(FONT_PATH, 9 * SCALE) if FONT_PATH
+                     else ImageFont.load_default())
         self.warnings = []
         # 假装背后是傍晚的场景，便于看对比度
         for y in range(0, GUI_H, 12):

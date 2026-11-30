@@ -3,18 +3,19 @@
 
 用法：python tools/llm_tap.py [监听端口=8081] [上游=http://127.0.0.1:8080]
 然后把模组 config 的 endpoint 指到 http://127.0.0.1:8081/v1。
-每次请求写一个文件到 C:/tmp/llm_tap/<序号>-<时间>.txt，并在 index.log 记一行摘要。
+每次请求写一个文件到 <系统临时目录>/llm_tap/<序号>-<时间>.txt，并在 index.log 记一行摘要。
 """
 import json
 import os
 import sys
+import tempfile
 import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8081
 UP = (sys.argv[2] if len(sys.argv) > 2 else "http://127.0.0.1:8080").rstrip("/")
-OUT = "C:/tmp/llm_tap"
+OUT = os.path.join(tempfile.gettempdir(), "llm_tap")
 os.makedirs(OUT, exist_ok=True)
 seq_path = os.path.join(OUT, "seq")
 seq = int(open(seq_path).read() or 0) if os.path.exists(seq_path) else 0

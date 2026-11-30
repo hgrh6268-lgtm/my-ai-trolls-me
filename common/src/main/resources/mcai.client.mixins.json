@@ -4,7 +4,11 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "KeyboardInputMixin",
-    "ChatComponentAccess"
+    "ChatComponentAccess",
+    "StealthPlayerRenderMixin",
+    "StealthArmorLayerMixin",
+    "StealthCapeMixin",
+    "StealthCapeAlphaMixin"
   ],
   "injectors": {
     "defaultRequire": 1

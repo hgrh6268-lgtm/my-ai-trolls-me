@@ -17,5 +17,11 @@
   "item.mcai.refresh_pickaxe.tip1": "Any mined block regrows in place (drops are normal)",
   "item.mcai.refresh_pickaxe.tip2": "Mining tier 6 / speed 11 · Fortune 30; locks after 5 blocks, hold right-click 20s (resumes)",
   "item.mcai.refresh_pickaxe.remaining": "Blocks left: %s/%s",
-  "item.mcai.refresh_pickaxe.locked": "Locked - hold right-click 20s (resumes where you left off)"
+  "item.mcai.refresh_pickaxe.locked": "Locked - hold right-click 20s (resumes where you left off)",
+  "item.mcai.stealth_stick": "Stealth Stick",
+  "item.mcai.stealth_stick.tip1": "Hold right-click 5s to toggle stealth (progress kept)",
+  "item.mcai.stealth_stick.tip2": "While hidden, AI cannot record or target you",
+  "item.mcai.stealth_chestplate": "Stealth Armor",
+  "item.mcai.stealth_armor.tip1": "Wear: 5 min full stealth, then 3 min fade (mobs only notice from minute 6)",
+  "item.mcai.stealth_armor.tip2": "Stand still to gain speed (max X), move to lose (min II); re-equip to reset"
 }
